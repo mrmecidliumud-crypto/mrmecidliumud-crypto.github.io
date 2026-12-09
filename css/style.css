@@ -1,13 +1,13 @@
 :root {
-  color-scheme: light;
-  --color-ink: #17212b;
-  --color-muted: #526170;
-  --color-paper: #fbfcfe;
-  --color-surface: #ffffff;
-  --color-accent: #2867c7;
-  --color-accent-dark: #194b97;
-  --color-line: #dce4ed;
-  --color-soft: #edf4fc;
+  color-scheme: dark;
+  --color-ink: #f8fafc;
+  --color-muted: #bac6d3;
+  --color-paper: #0d1117;
+  --color-surface: #151b23;
+  --color-accent: #06b6d4;
+  --color-accent-dark: #0e7490;
+  --color-line: #303a47;
+  --color-soft: #1b2532;
   --content-width: 1080px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -37,7 +37,7 @@ a {
 }
 
 a:hover {
-  color: var(--color-accent-dark);
+  color: #67e8f9;
 }
 
 a:focus-visible,
@@ -117,7 +117,7 @@ button:focus-visible {
 .site-nav a:hover,
 .site-nav a[aria-current="page"] {
   background: var(--color-soft);
-  color: var(--color-accent-dark);
+  color: #67e8f9;
 }
 
 main {

@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A personal portfolio for the SITE 1101 course.">
-    <title>Home | Personal Portfolio</title>
+    <meta name="description" content="Umud Majidli's personal portfolio and MARK 43 interactive story.">
+    <title>Home | UMUD MAJIDLI // MARK 43 STORY</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
     <script src="js/main.js" defer></script>
+    <script src="js/game.js" defer></script>
   </head>
-  <body>
+  <body class="portfolio-game-page" data-level="1">
     <header class="site-header">
       <div class="nav-shell">
         <a class="brand" href="index.html">My Portfolio</a>
@@ -22,26 +24,55 @@
             <li><a href="index.html" aria-current="page">Home</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="projects.html">Projects</a></li>
+            <li><a href="resume.html">Final Mission</a></li>
           </ul>
         </nav>
       </div>
     </header>
 
-    <main>
-      <section class="hero">
-        <div class="hero-layout">
-          <div class="hero-content">
-            <p class="eyebrow">SITE 1101 · Personal portfolio</p>
-            <h1>Hi, I'm Umud Majidli.</h1>
-            <p class="hero-copy">I am a first-year CS student at ADA University. Outside of classes, I enjoy playing chess, building small web projects, and—as a young entrepreneur—creating startup ideas and joining hackathons. On this website, you can learn more about my background and check out the projects I've worked on in SITE 1101 and beyond.</p>
-            <div class="hero-actions">
-              <a class="button-link" href="projects.html">View My Projects</a>
-              <a class="button-link button-link-secondary" href="about.html">About Me</a>
-            </div>
+    <div id="persistent-game-shell"></div>
+
+    <main class="level-page level-briefing">
+      <header class="level-heading">
+        <p class="level-kicker">LEVEL 01 · BRIEFING</p>
+        <h1>UMUD MAJIDLI <span>// MARK 43 STORY</span></h1>
+      </header>
+
+      <section class="briefing-layout" aria-labelledby="briefing-title">
+        <div class="briefing-portraits">
+          <figure class="mark43-portrait hud-panel">
+            <img src="assets/mark43.jpeg" alt="Umud Majidli in the Mark 43 suit" fetchpriority="high">
+            <figcaption>SUIT ID // MARK 43</figcaption>
+          </figure>
+          <figure class="profile-portrait hud-panel">
+            <img src="assets/profile.jpg" alt="Profile photo of Umud Majidli">
+            <figcaption>OPERATOR // UMUD MAJIDLI</figcaption>
+          </figure>
+        </div>
+
+        <div class="briefing-copy hud-panel">
+          <p class="panel-kicker">MISSION BRIEFING</p>
+          <h2 id="briefing-title">Hi, I'm Umud Majidli.</h2>
+          <p class="major-line">Major: CS <span aria-hidden="true">|</span> Faculty: IT Engineering</p>
+          <p class="hero-copy">I am a first-year CS student at ADA University. Outside of classes, I enjoy playing chess, building small web projects, and—as a young entrepreneur—creating startup ideas and joining hackathons. On this website, you can learn more about my background and check out the projects I've worked on in SITE 1101 and beyond.</p>
+          <div class="level-objectives" aria-label="Story objectives">
+            <span>01 · LEARN</span>
+            <span>02 · BUILD</span>
+            <span>03 · PLAY</span>
           </div>
-          <img class="profile-photo" src="assets/profile.jpg" alt="Profile photo of Umud Majidli">
+          <button class="game-action game-action-primary" id="level-one-power" type="button">Power Up Suit (+25%) &amp; Start Journey</button>
+          <p class="game-status" id="level-one-status" aria-live="polite">Complete the briefing to charge the suit and begin the journey.</p>
+          <div class="briefing-links">
+            <a class="game-action game-action-secondary" href="about.html">About Me</a>
+            <a class="game-action game-action-secondary" href="projects.html">View Projects</a>
+          </div>
         </div>
       </section>
+
+      <nav class="level-footer-nav" aria-label="Level navigation">
+        <span>LEVEL 1 OF 4</span>
+        <a class="next-level-link" href="about.html">Next Level → <span>Shaki &amp; FHN</span></a>
+      </nav>
     </main>
 
     <footer class="site-footer">

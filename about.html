@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Learn more about the person behind this portfolio.">
-    <title>About | Personal Portfolio</title>
+    <meta name="description" content="Umud Majidli's background, skills, and experience in the MARK 43 story.">
+    <title>About | UMUD MAJIDLI // MARK 43 STORY</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
     <script src="js/main.js" defer></script>
+    <script src="js/game.js" defer></script>
   </head>
-  <body>
+  <body class="portfolio-game-page" data-level="2">
     <header class="site-header">
       <div class="nav-shell">
         <a class="brand" href="index.html">My Portfolio</a>
@@ -22,23 +24,69 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="about.html" aria-current="page">About</a></li>
             <li><a href="projects.html">Projects</a></li>
+            <li><a href="resume.html">Final Mission</a></li>
           </ul>
         </nav>
       </div>
     </header>
 
-    <main class="page-content about-page">
-      <header class="about-heading">
-        <p class="eyebrow">Background, skills &amp; experience</p>
-        <h1>About Me</h1>
+    <div id="persistent-game-shell"></div>
+
+    <main class="page-content level-page level-about">
+      <header class="level-heading">
+        <p class="level-kicker">LEVEL 02 · SHAKI &amp; FHN</p>
+        <h1>Roots, teamwork &amp; first builds</h1>
+        <p class="level-intro">Light the Shaki skyline and launch the “Zero” water vessel prototype to power up this chapter.</p>
       </header>
+
+      <section class="mini-game-grid about-games" aria-label="Level 2 mini-games">
+        <article class="mini-game-card hud-panel">
+          <div class="mini-game-heading">
+            <span class="mini-game-icon" aria-hidden="true">✦</span>
+            <div><p class="panel-kicker">SHAKI · COMMUNITY</p><h2>Light the Education Beacons</h2></div>
+          </div>
+          <p>Tap the three beacons to light up the Shaki mountain skyline.</p>
+          <div class="beacon-controls" aria-label="Shaki Education Beacons">
+            <button class="beacon-button" type="button" data-shaki-beacon="1" aria-pressed="false"><span aria-hidden="true">✦</span><small>Beacon 1</small></button>
+            <button class="beacon-button" type="button" data-shaki-beacon="2" aria-pressed="false"><span aria-hidden="true">✦</span><small>Beacon 2</small></button>
+            <button class="beacon-button" type="button" data-shaki-beacon="3" aria-pressed="false"><span aria-hidden="true">✦</span><small>Beacon 3</small></button>
+          </div>
+          <div class="mini-progress"><span id="shaki-progress-label">0 / 3 lit</span><span class="mini-progress-track"><i id="shaki-progress-fill"></i></span></div>
+          <p class="game-status" id="shaki-game-status" aria-live="polite">Light all three to complete this objective.</p>
+        </article>
+
+        <article class="mini-game-card hud-panel">
+          <div class="mini-game-heading">
+            <span class="mini-game-icon" aria-hidden="true">⌁</span>
+            <div><p class="panel-kicker">FHN · “İTİ ZƏKA”</p><h2>Assemble &amp; Launch “Zero”</h2></div>
+          </div>
+          <p>Assemble the Hull, Motor, and Sensor, then launch the water vessel across the bay.</p>
+          <div class="zero-modules" aria-label="Zero boat modules">
+            <button class="module-button" type="button" data-zero-module="Hull">01 · Hull</button>
+            <button class="module-button" type="button" data-zero-module="Motor">02 · Motor</button>
+            <button class="module-button" type="button" data-zero-module="Sensor">03 · Sensor</button>
+          </div>
+          <div class="zero-bay" aria-label="Animated bay for the Zero prototype">
+            <span class="bay-rescue-marker" aria-hidden="true">RESCUE</span>
+            <div class="zero-boat" id="zero-boat" aria-label="Zero prototype boat">
+              <span class="boat-cabin" aria-hidden="true"></span>
+              <span class="boat-hull" aria-hidden="true"></span>
+              <span class="boat-wake" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="mini-game-actions">
+            <button class="game-action game-action-coral" id="zero-launch" type="button" disabled>Launch Zero →</button>
+            <p class="game-status" id="zero-game-status" aria-live="polite">Build in order: Hull → Motor → Sensor.</p>
+          </div>
+        </article>
+      </section>
 
       <section class="about-section" aria-labelledby="background-heading">
         <div class="section-heading">
           <p class="eyebrow">My story</p>
           <h2 id="background-heading">Background</h2>
         </div>
-        <div class="background-card">
+        <div class="background-card hud-panel">
           <p>I graduated from Shaki City Secondary School No. 5 and I am currently a first-year Computer Science student at ADA University. My interest in technology started unexpectedly: one day, while walking with a friend, he shared an idea and invited me to join his team for the 'İti Zəka' hackathon. Together we built our project called 'Zero.' That became a turning point for me—after that experience, I realized how much I enjoy building websites, experimenting in IT, and turning new ideas into real projects.</p>
         </div>
       </section>
@@ -49,31 +97,21 @@
           <h2 id="skills-heading">Qualifications &amp; Skills</h2>
         </div>
         <div class="skills-grid">
-          <article class="skill-card">
+          <article class="skill-card hud-panel">
             <h3>Technical &amp; Digital</h3>
             <ul class="skill-list">
-              <li>HTML</li>
-              <li>CSS</li>
-              <li>JavaScript</li>
-              <li>Git &amp; GitHub</li>
-              <li>Python (Basic)</li>
+              <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Git &amp; GitHub</li><li>Python (Basic)</li>
             </ul>
             <p class="skill-detail"><strong>AI Prompting &amp; Vibe-coding</strong> (building websites, small programs, and currently developing a new game)</p>
           </article>
-
-          <article class="skill-card">
+          <article class="skill-card hud-panel">
             <h3>Strengths &amp; Soft Skills</h3>
             <ul class="skill-list">
-              <li>Problem Solving</li>
-              <li>Creative Thinking</li>
-              <li>Chess Strategy</li>
-              <li>Leadership</li>
-              <li>Teamwork</li>
+              <li>Problem Solving</li><li>Creative Thinking</li><li>Chess Strategy</li><li>Leadership</li><li>Teamwork</li>
             </ul>
             <p class="skill-detail">(often looking at things from a different angle as a left-handed thinker)</p>
           </article>
-
-          <article class="skill-card">
+          <article class="skill-card hud-panel">
             <h3>Languages</h3>
             <ul class="language-list">
               <li><span>Azerbaijani</span><span>Native</span></li>
@@ -90,38 +128,18 @@
           <h2 id="activities-heading">Conducted Activities &amp; Achievements</h2>
         </div>
         <ol class="activity-timeline">
-          <li class="activity-item">
-            <article class="activity-card">
-              <h3>&quot;İti Zəka&quot; Hackathon (Organized by FHN)</h3>
-              <p>Worked with my team to design and build a special water vessel/boat prototype ("Zero").</p>
-            </article>
-          </li>
-          <li class="activity-item">
-            <article class="activity-card">
-              <h3>Child Ambassador of Shaki (2 Years)</h3>
-              <p>Organized educational and community awareness events across Shaki and neighboring regions.</p>
-            </article>
-          </li>
-          <li class="activity-item">
-            <article class="activity-card">
-              <h3>&quot;Qalib Ölkənin Qalibləri&quot; Project</h3>
-              <p>Selected to participate in one of the most memorable and exciting programs I have joined.</p>
-            </article>
-          </li>
-          <li class="activity-item">
-            <article class="activity-card">
-              <h3>Hour of Code Volunteer (SITE 1101)</h3>
-              <p>Helped introduce coding to students alongside my team—even though it was a course requirement, we had a great experience doing it.</p>
-            </article>
-          </li>
-          <li class="activity-item">
-            <article class="activity-card">
-              <h3>Chess</h3>
-              <p>I play almost every day. I am not an official FIDE-rated player yet, and earning an official FIDE rating/title is one of my goals for the coming years.</p>
-            </article>
-          </li>
+          <li class="activity-item"><article class="activity-card hud-panel"><h3>&quot;İti Zəka&quot; Hackathon (Organized by FHN)</h3><p>Worked with my team to design and build a special water vessel/boat prototype ("Zero").</p></article></li>
+          <li class="activity-item"><article class="activity-card hud-panel"><h3>Child Ambassador of Shaki (2 Years)</h3><p>Organized educational and community awareness events across Shaki and neighboring regions.</p></article></li>
+          <li class="activity-item"><article class="activity-card hud-panel"><h3>&quot;Qalib Ölkənin Qalibləri&quot; Project</h3><p>Selected to participate in one of the most memorable and exciting programs I have joined.</p></article></li>
+          <li class="activity-item"><article class="activity-card hud-panel"><h3>Hour of Code Volunteer (SITE 1101)</h3><p>Helped introduce coding to students alongside my team—even though it was a course requirement, we had a great experience doing it.</p></article></li>
+          <li class="activity-item"><article class="activity-card hud-panel"><h3>Chess</h3><p>I play almost every day. I am not an official FIDE-rated player yet, and earning an official FIDE rating/title is one of my goals for the coming years.</p></article></li>
         </ol>
       </section>
+
+      <nav class="level-footer-nav" aria-label="Level navigation">
+        <a class="previous-level-link" href="index.html">← Previous Level</a>
+        <a class="next-level-link" href="projects.html">Next Level → <span>Tech Lab &amp; Startups</span></a>
+      </nav>
     </main>
 
     <footer class="site-footer">
