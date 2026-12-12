@@ -1,6 +1,6 @@
 # Umud Majidli — SITE 1101 Portfolio
 
-A personal portfolio project for the SITE 1101 course, built with HTML, CSS, and vanilla JavaScript.
+A personal portfolio project for the SITE 1101 course, built with HTML, CSS, and vanilla JavaScript. It uses a Cyber-Editorial design with persistent Day and Night themes and text-scramble animations.
 
 **Live website:** [mrmecidliumud-crypto.github.io](https://mrmecidliumud-crypto.github.io)
 
@@ -8,7 +8,7 @@ A personal portfolio project for the SITE 1101 course, built with HTML, CSS, and
 
 - **Home** — Profile and introduction, plus *Zero to Summit*, an interactive 2D HTML5 Canvas game with an option to skip to the portfolio content.
 - **About** — Background, skills, activities, and a mountaineering photo gallery.
-- **Projects** — SITE 1101 course projects and personal projects.
+- **Projects** — Eight SITE 1101 course and personal projects.
 
 ## Project structure
 
