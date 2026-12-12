@@ -6,9 +6,7 @@ if (menuToggle && siteNav) {
     const wasOpen = siteNav.classList.contains("is-open");
     siteNav.classList.remove("is-open");
     menuToggle.setAttribute("aria-expanded", "false");
-    if (restoreFocus && wasOpen) {
-      menuToggle.focus();
-    }
+    if (restoreFocus && wasOpen) menuToggle.focus();
   };
 
   menuToggle.addEventListener("click", () => {
@@ -18,14 +16,10 @@ if (menuToggle && siteNav) {
   });
 
   siteNav.addEventListener("click", (event) => {
-    if (event.target instanceof Element && event.target.closest("a")) {
-      closeMenu();
-    }
+    if (event.target instanceof Element && event.target.closest("a")) closeMenu();
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
-      closeMenu(true);
-    }
+    if (event.key === "Escape" && siteNav.classList.contains("is-open")) closeMenu(true);
   });
 }

@@ -3,150 +3,55 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Umud Majidli's course, personal, and hackathon projects.">
-    <title>Projects | UMUD MAJIDLI // MARK 43 STORY</title>
+    <meta name="description" content="Course, personal, and hackathon projects by Umud Majidli.">
+    <title>Projects — Umud Majidli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/game.css">
     <script src="js/main.js" defer></script>
-    <script src="js/game.js" defer></script>
   </head>
-  <body class="portfolio-game-page" data-level="3">
+  <body>
     <header class="site-header">
       <div class="nav-shell">
-        <a class="brand" href="index.html">My Portfolio</a>
-        <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+        <a class="brand" href="index.html">Umud Majidli<span>.</span></a>
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
         <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="projects.html" aria-current="page">Projects</a></li>
-            <li><a href="resume.html">Final Mission</a></li>
-          </ul>
+          <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="projects.html" aria-current="page">Projects</a></li><li><a href="index.html#island-game">Summit Game</a></li></ul>
         </nav>
       </div>
     </header>
 
-    <div id="persistent-game-shell"></div>
-
-    <main class="page-content level-page level-projects">
-      <header class="level-heading">
-        <p class="level-kicker">LEVEL 03 · TECH LAB &amp; STARTUPS</p>
-        <h1>Build, test, share</h1>
-        <p class="level-intro">Run a rapid coding sprint, then try the Esifaris and KinetixHand startup demos. My projects are waiting below.</p>
+    <main class="page-content">
+      <header class="page-heading">
+        <p class="eyebrow">Selected work · 2024—2026</p>
+        <h1>Projects made to learn, test, and share.</h1>
+        <p class="page-intro">A mix of SITE 1101 coursework, startup ideas, and one hackathon prototype built with a team.</p>
       </header>
 
-      <section class="mini-game-grid project-games" aria-label="Level 3 mini-games">
-        <article class="mini-game-card hud-panel">
-          <div class="mini-game-heading">
-            <span class="mini-game-icon" aria-hidden="true">&lt;/&gt;</span>
-            <div><p class="panel-kicker">ADA CS · SPRINT</p><h2>Hackathon Rapid Coder</h2></div>
-          </div>
-          <p>Press any key or tap TYPE CODE to add real project code lines to the terminal.</p>
-          <div class="coder-progress-label"><span>Sprint progress</span><strong id="coder-percent">0%</strong></div>
-          <div class="coder-progress-track" id="coder-meter" role="progressbar" aria-label="Rapid coder progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="coder-meter-fill"></span></div>
-          <div class="code-terminal" id="code-terminal" tabindex="0" role="group" aria-label="Code terminal. Press any key to generate a project code line.">
-            <div class="terminal-header"><span>umud@ada-lab</span><span>SESSION 043</span><span aria-hidden="true">● ● ●</span></div>
-            <div class="terminal-lines" id="terminal-lines" aria-live="off"><p><span>00</span> // waiting for first keystroke...</p></div>
-          </div>
-          <button class="game-action game-action-cyan" id="type-code" type="button">TYPE CODE <span aria-hidden="true">⌨</span></button>
-          <p class="game-status" id="coder-status" aria-live="polite">Every key adds a line. Reach 100% to clear the sprint.</p>
-        </article>
-
-        <article class="mini-game-card hud-panel">
-          <div class="mini-game-heading">
-            <span class="mini-game-icon" aria-hidden="true">⌖</span>
-            <div><p class="panel-kicker">STARTUP CITY · QUICK TESTS</p><h2>Esifaris &amp; KinetixHand</h2></div>
-          </div>
-          <div class="startup-task">
-            <div class="startup-task-title"><h3>Esifaris · Scan &amp; Serve</h3><span class="loyalty-points" id="loyalty-points">0 pts</span></div>
-            <p>Scan and serve three orders to unlock a loyalty discount.</p>
-            <button class="game-action game-action-gold" id="scan-order" type="button">Scan QR &amp; Serve Order</button>
-            <p class="game-status" id="qr-status" aria-live="polite">Orders served: 0 / 3.</p>
-          </div>
-          <div class="startup-task">
-            <div class="startup-task-title"><h3>KinetixHand · Find the Target</h3><span class="sensor-indicator" id="sensor-indicator">SEARCHING</span></div>
-            <p>Move your mouse or finger inside the sensor pad to align the hand cursor.</p>
-            <div class="sensor-pad" id="sensor-pad" tabindex="0" role="group" aria-label="KinetixHand sensor pad. Move your pointer, finger, or use arrow keys to reach the glowing target.">
-              <span class="sensor-grid" aria-hidden="true"></span>
-              <span class="sensor-target" aria-hidden="true"></span>
-              <span class="sensor-cursor" id="sensor-cursor" aria-hidden="true">✋</span>
-              <span class="sensor-corner-label">CAMERA SENSOR / LIVE</span>
-            </div>
-            <p class="game-status" id="sensor-status" aria-live="polite">Target coordinates: 72%, 34%.</p>
-          </div>
-          <p class="game-status startup-completion" id="startup-status" aria-live="polite">Finish both startup tasks to clear Level 3.</p>
-        </article>
-      </section>
-
       <section class="project-section" aria-labelledby="course-projects-heading">
-        <div class="section-heading">
-          <p class="eyebrow">Coursework</p>
-          <h2 id="course-projects-heading">Course Projects <span>(SITE 1101)</span></h2>
-        </div>
+        <div class="section-heading"><p class="eyebrow">Coursework</p><h2 id="course-projects-heading">Course Projects <span>(SITE 1101)</span></h2></div>
         <div class="project-grid">
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/project1.jpeg" alt="Breadboard logic circuit built with jumper wires and electronic components" loading="lazy">
-            <div class="project-card-content"><h3>Project 1: Breadboard Logic Circuit</h3><p>For our first SITE 1101 project, my team and I built a mini circuit on a breadboard using jumper wires and basic electronic components to understand how hardware logic and circuits work in practice.</p></div>
-          </article>
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/project2.jpeg" alt="Students learning to make a game during Hour of Code" loading="lazy">
-            <div class="project-card-content"><h3>Project 2: Hour of Code</h3><p>As part of the Hour of Code initiative, we visited students and taught them how to build a mini game using basic coding concepts, helping them take their first step into programming.</p></div>
-          </article>
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/project3.jpeg" alt="LEGO EV3 robot used for a line-following robotics project" loading="lazy">
-            <div class="project-card-content"><h3>Project 3: Robotics (LEGO EV3)</h3><p>In this robotics project, we programmed a LEGO EV3 robot to detect and follow a line path autonomously, testing and adjusting the code until the movement became smooth and accurate.</p></div>
-          </article>
+          <article class="project-card"><img class="project-card-image" src="assets/project1.jpeg" alt="Breadboard logic circuit built with jumper wires and electronic components" loading="lazy"><div class="project-card-content"><h3>Project 1: Breadboard Logic Circuit</h3><p>For our first SITE 1101 project, my team and I built a mini circuit on a breadboard using jumper wires and basic electronic components to understand how hardware logic and circuits work in practice.</p></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/project2.jpeg" alt="Students learning to make a game during Hour of Code" loading="lazy"><div class="project-card-content"><h3>Project 2: Hour of Code</h3><p>As part of the Hour of Code initiative, we visited students and taught them how to build a mini game using basic coding concepts, helping them take their first step into programming.</p></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/project3.jpeg" alt="LEGO EV3 robot used for a line-following robotics project" loading="lazy"><div class="project-card-content"><h3>Project 3: Robotics (LEGO EV3)</h3><p>In this robotics project, we programmed a LEGO EV3 robot to detect and follow a line path autonomously, testing and adjusting the code until the movement became smooth and accurate.</p></div></article>
         </div>
       </section>
 
       <section class="project-section" aria-labelledby="personal-projects-heading">
-        <div class="section-heading">
-          <p class="eyebrow">Outside the classroom</p>
-          <h2 id="personal-projects-heading">Personal &amp; Hackathon Projects</h2>
-        </div>
+        <div class="section-heading"><p class="eyebrow">Outside the classroom</p><h2 id="personal-projects-heading">Personal &amp; Hackathon Projects</h2></div>
         <div class="project-grid">
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/hopeai.jpeg" alt="Hope-AI project" loading="lazy">
-            <div class="project-card-content"><h3>Hope-AI</h3><p>Hope-AI is a mini AI assistant project I built to experiment with interactive AI responses and create a clean, helpful user experience.</p><a class="project-link" href="https://hopeai-rho.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo</a></div>
-          </article>
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/esifaris.jpeg" alt="Esifaris restaurant QR menu and loyalty concept" loading="lazy">
-            <div class="project-card-content"><h3>Esifaris</h3><p>Esifaris is a restaurant QR-menu and loyalty concept: customers scan a QR code at their table to browse the menu, collect points from their orders, and unlock discounts based on their points.</p><a class="project-link" href="https://e-sifaris.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo</a></div>
-          </article>
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/kinetixhand.jpeg" alt="KinetixHand hand-gesture control project" loading="lazy">
-            <div class="project-card-content"><h3>KinetixHand</h3><p>KinetixHand is a touchless control project where you turn on your webcam and control your computer screen using hand gestures in front of the camera.</p><a class="project-link" href="https://kinetixhand.ai.studio" target="_blank" rel="noopener noreferrer">Live Demo</a></div>
-          </article>
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/mygame.jpeg" alt="NationForge strategy game" loading="lazy">
-            <div class="project-card-content"><h3>NationForge (Strategy Game)</h3><p>NationForge is a strategy game I built where players establish their own state, manage resources, and compete against rival states and mafia threats to stay in power.</p><a class="project-link" href="https://d-vl-t-reyestri.ai.studio" target="_blank" rel="noopener noreferrer">Play Game</a></div>
-          </article>
-          <article class="project-card hud-panel">
-            <img class="project-card-image" src="assets/fhn.jpeg" alt="Water vessel prototype built for the İti Zəka hackathon" loading="lazy">
-            <div class="project-card-content"><h3>Project "Zero" – "İti Zəka" Hackathon (FHN)</h3><p>Built with my team for the 'İti Zəka' hackathon organized by FHN (Ministry of Emergency Situations), where we designed a specialized water vessel prototype.</p></div>
-          </article>
+          <article class="project-card"><img class="project-card-image" src="assets/hopeai.jpeg" alt="Hope-AI project" loading="lazy"><div class="project-card-content"><h3>Hope-AI</h3><p>Hope-AI is a mini AI assistant project I built to experiment with interactive AI responses and create a clean, helpful user experience.</p><a class="project-link" href="https://hopeai-rho.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/esifaris.jpeg" alt="Esifaris restaurant QR menu and loyalty concept" loading="lazy"><div class="project-card-content"><h3>Esifaris</h3><p>Esifaris is a restaurant QR-menu and loyalty concept: customers scan a QR code at their table to browse the menu, collect points from their orders, and unlock discounts based on their points.</p><a class="project-link" href="https://e-sifaris.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/kinetixhand.jpeg" alt="KinetixHand hand-gesture control project" loading="lazy"><div class="project-card-content"><h3>KinetixHand</h3><p>KinetixHand is a touchless control project where you turn on your webcam and control your computer screen using hand gestures in front of the camera.</p><a class="project-link" href="https://kinetixhand.ai.studio" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/mygame.jpeg" alt="NationForge strategy game" loading="lazy"><div class="project-card-content"><h3>NationForge (Strategy Game)</h3><p>NationForge is a strategy game I built where players establish their own state, manage resources, and compete against rival states and mafia threats to stay in power.</p><a class="project-link" href="https://d-vl-t-reyestri.ai.studio" target="_blank" rel="noopener noreferrer">Play Game ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/fhn.jpeg" alt="FHN Water Vessel (Kater) engineering prototype" loading="lazy"><div class="project-card-content"><h3>FHN Water Vessel (Kater) Project</h3><p>Built a specialized water vessel prototype for the FHN engineering competition.</p></div></article>
         </div>
       </section>
-
-      <nav class="level-footer-nav" aria-label="Level navigation">
-        <a class="previous-level-link" href="about.html">← Previous Level</a>
-        <a class="next-level-link" href="resume.html">Next Level → <span>Grandmaster Finale</span></a>
-      </nav>
     </main>
 
     <footer class="site-footer">
-      <div class="footer-inner">
-        <p>&copy; 2026 My Portfolio</p>
-        <a class="github-link" href="https://github.com/mrmecidliumud-crypto/mrmecidliumud-crypto.github.io" aria-label="Visit this project on GitHub">
-          <svg viewBox="0 0 24 24" role="img" aria-hidden="true">
-            <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.69 2.12 3.2 1.51.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.43-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.7 10.7 0 0 1 5.57 0c2.12-1.44 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.03 1.15 3 0 4.29-2.61 5.24-5.1 5.52.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
-          </svg>
-        </a>
-      </div>
+      <div class="footer-inner"><p>© 2026 Umud Majidli · Made with curiosity.</p><a class="github-link" href="https://github.com/mrmecidliumud-crypto/mrmecidliumud-crypto.github.io" aria-label="View this portfolio on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.69 1.12 3.2 1.51.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.43-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.7 10.7 0 0 1 5.57 0c2.12-1.44 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></a></div>
     </footer>
   </body>
 </html>

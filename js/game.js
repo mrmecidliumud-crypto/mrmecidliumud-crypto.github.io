@@ -1,679 +1,1623 @@
-const storageKey = "umud-mark43-story-v2";
-const levelNames = ["Briefing", "Shaki & FHN", "Tech Lab & Startups", "Grandmaster Finale"];
-const levelPages = ["index.html", "about.html", "projects.html", "resume.html"];
-const codeSamples = [
-  "const prototype = 'Zero';",
-  "function learn(idea) { return idea + tests; }",
-  "const beacon = signal => signal.light();",
-  "const loyaltyPoints = orders * 10;",
-  "class LineFollower extends Robot { run() {} }",
-  "const nextMove = 'build something useful';",
-  "git commit -m 'small steps, real progress';",
-  "const nation = createStrategyGame(resources);"
-];
+(() => {
+  const canvas = document.querySelector("#adventure-canvas");
+  if (!canvas) return;
 
-const pageLevel = Math.max(1, Math.min(4, Number(document.body.dataset.level) || 1));
-const shellSlot = document.querySelector("#persistent-game-shell");
+  const context = canvas.getContext("2d");
+  if (!context) return;
 
-shellSlot.innerHTML = `
-  <div class="mark43-shell">
-    <div class="mark43-hud" role="region" aria-label="MARK 43 story HUD">
-      <a class="mark43-brand" href="index.html">MARK 43<span>STORY SYSTEM</span></a>
-      <div class="hud-power-widget">
-        <div class="hud-widget-label"><span>Suit Power</span><strong id="mark43-power-label">0%</strong></div>
-        <div class="hud-power-bar" id="mark43-power-meter" role="progressbar" aria-label="Suit Power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent"><span id="mark43-power-fill"></span></div>
-      </div>
-      <div class="hud-counter hud-counter-xp"><span>XP</span><strong id="mark43-xp">0</strong></div>
-      <div class="hud-counter hud-counter-missions"><span>Missions</span><strong id="mark43-missions">0 / 4</strong></div>
-      <div class="hud-counter hud-counter-current"><span>Current</span><strong id="mark43-current-level">LEVEL 01</strong></div>
-      <button class="hud-sound-toggle" id="mark43-sound-toggle" type="button" aria-pressed="false">Unmute Audio</button>
-      <p class="hud-save-status" id="mark43-save-status" role="status">Progress saves automatically.</p>
-    </div>
-    <div class="mark43-world-strip" aria-label="Four-level story track">
-      <span class="world-track-level" aria-hidden="true"></span>
-      <span class="world-track-level" aria-hidden="true"></span>
-      <span class="world-track-level" aria-hidden="true"></span>
-      <span class="world-track-level" aria-hidden="true"></span>
-      <a class="world-level-link" data-world-level="1" href="index.html"><span class="world-level-marker">01</span><span class="world-level-name">Briefing</span></a>
-      <a class="world-level-link" data-world-level="2" href="about.html"><span class="world-level-marker">02</span><span class="world-level-name">Shaki &amp; FHN</span></a>
-      <a class="world-level-link" data-world-level="3" href="projects.html"><span class="world-level-marker">03</span><span class="world-level-name">Tech Lab</span></a>
-      <a class="world-level-link" data-world-level="4" href="resume.html"><span class="world-level-marker">04</span><span class="world-level-name">Finale</span></a>
-      <div class="mark43-avatar-badge" id="mark43-avatar-badge" aria-label="MARK 43 avatar in transit">
-        <img src="assets/mark43.jpeg" alt="Umud Majidli in the Mark 43 suit" fetchpriority="high">
-      </div>
-      <span class="world-strip-caption">FIELD ROUTE · SHAKI → ADA → NEXT</span>
-    </div>
-  </div>
-  <div class="game-celebration" id="game-celebration" aria-hidden="true"></div>
-`;
+  const WORLD_WIDTH = 8200;
+  const VIEW_WIDTH = 960;
+  const VIEW_HEIGHT = 500;
+  const FIXED_STEP = 1000 / 60;
+  const MAX_SHIELDS = 3;
+  const gameShell = document.querySelector("#game-shell");
+  const startOverlay = document.querySelector("#start-overlay");
+  const victoryOverlay = document.querySelector("#victory-overlay");
+  const discoveryStrip = document.querySelector("#discovery-strip");
+  const discoveryEmpty = document.querySelector("#discovery-empty");
+  const touchButtons = [...document.querySelectorAll(".touch-button")];
+  const soundButton = document.querySelector("#sound-toggle");
+  const avatarImage = new Image();
+  avatarImage.src = "assets/mark43.jpeg";
 
-function createDefaultState() {
-  return {
-    completedLevels: [],
-    beacons: [],
-    zeroModules: [],
-    zeroLaunched: false,
-    coderProgress: 0,
-    codeLines: [],
-    qrScans: 0,
-    sensorAligned: false,
-    checkmateSolved: false,
-    soundMuted: true,
-    celebrated: false
+  const biomes = [
+    { start: 0, end: 1500, name: "Shaki Dawn & FHN Bay", sky: ["#ec704c", "#f7a65d", "#ffd995", "#f6e5bb"], ground: "#8cad65" },
+    { start: 1500, end: 3200, name: "ADA University Campus", sky: ["#4c9fbb", "#80c6d1", "#c5e1c2", "#f5dfa4"], ground: "#729b62" },
+    { start: 3200, end: 5100, name: "Startup City Neon Dusk", sky: ["#121c3b", "#253d66", "#71506e", "#e8836b"], ground: "#435d59" },
+    { start: 5100, end: 6500, name: "Grandmaster Chess Bridge", sky: ["#182c4d", "#385576", "#84617d", "#edaa78"], ground: "#586274" },
+    { start: 6500, end: WORLD_WIDTH, name: "Shaki Peak Ascent", sky: ["#0c2442", "#315e83", "#87abc1", "#eff6f4"], ground: "#eaf1ed" }
+  ];
+
+  const orbs = [
+    { x: 210, y: 340, label: "Coastline", zone: 0 }, { x: 430, y: 285, label: "Python", zone: 0 },
+    { x: 590, y: 335, label: "FHN Bay", zone: 0 }, { x: 810, y: 335, label: "Kater crossing", zone: 0 },
+    { x: 1050, y: 315, label: "Rescue craft", zone: 0 }, { x: 1290, y: 295, label: "Shaki roots", zone: 0 },
+    { x: 1620, y: 345, label: "ADA CS", zone: 1 }, { x: 1840, y: 285, label: "Breadboard", zone: 1 },
+    { x: 2040, y: 230, label: "Python", zone: 1 }, { x: 2310, y: 330, label: "Hour of Code", zone: 1 },
+    { x: 2600, y: 245, label: "LEGO EV3", zone: 1 }, { x: 2890, y: 315, label: "Git", zone: 1 },
+    { x: 3320, y: 335, label: "Hope-AI", zone: 2 }, { x: 3590, y: 275, label: "Switch One", zone: 2 },
+    { x: 3880, y: 325, label: "Esifaris", zone: 2 }, { x: 4230, y: 250, label: "KinetixHand", zone: 2 },
+    { x: 4610, y: 315, label: "NationForge", zone: 2 }, { x: 4900, y: 280, label: "Launch spark", zone: 2 },
+    { x: 5200, y: 335, label: "Opening move", zone: 3 }, { x: 5450, y: 275, label: "Knight's route", zone: 3 },
+    { x: 5700, y: 335, label: "FIDE goal", zone: 3 }, { x: 5920, y: 250, label: "Strategy", zone: 3 },
+    { x: 6140, y: 315, label: "Languages", zone: 3 }, { x: 6300, y: 285, label: "Crown", zone: 3 },
+    { x: 6700, y: 350, label: "First ridge", zone: 4 }, { x: 7000, y: 295, label: "Camp one", zone: 4 },
+    { x: 7300, y: 250, label: "Alpine trail", zone: 4 }, { x: 7570, y: 205, label: "High pass", zone: 4 },
+    { x: 7820, y: 175, label: "Summit ridge", zone: 4 }, { x: 8090, y: 140, label: "Summit light", zone: 4 }
+  ];
+
+  const platforms = [
+    { x: 250, y: 350, width: 120 }, { x: 430, y: 295, width: 125 },
+    { x: 560, y: 350, width: 90 }, { x: 1150, y: 350, width: 130 },
+    { x: 1300, y: 285, width: 105 }, { x: 1610, y: 350, width: 145 },
+    { x: 1830, y: 295, width: 145 }, { x: 2070, y: 245, width: 145 },
+    { x: 2320, y: 335, width: 145 }, { x: 2580, y: 270, width: 150 },
+    { x: 2840, y: 330, width: 150 }, { x: 3320, y: 345, width: 145 },
+    { x: 3560, y: 285, width: 145 }, { x: 3830, y: 340, width: 145 },
+    { x: 4070, y: 270, width: 150 }, { x: 4350, y: 325, width: 145 },
+    { x: 4600, y: 260, width: 145 }, { x: 4840, y: 330, width: 145 },
+    { x: 5200, y: 350, width: 145 }, { x: 5460, y: 300, width: 145 },
+    { x: 5720, y: 350, width: 145 }, { x: 5980, y: 285, width: 145 },
+    { x: 6220, y: 335, width: 120 },
+    ...[6740, 7040, 7340, 7640, 7860].map((x) => ({ x, y: getMountainGroundY(x) - 48, width: 125, mountain: true }))
+  ];
+
+  const gates = [
+    { x: 1450, zone: 0 }, { x: 3150, zone: 1 },
+    { x: 5050, zone: 2 }, { x: 6400, zone: 3 }
+  ];
+
+  const checkpointData = [
+    { x: 1370, name: "SHAKI · FHN BAY", note: "FIELD NOTE 01" },
+    { x: 3070, name: "ADA UNIVERSITY", note: "FIELD NOTE 02" },
+    { x: 4970, name: "STARTUP CITY", note: "FIELD NOTE 03" },
+    { x: 6320, name: "CHESS BRIDGE", note: "FIELD NOTE 04" },
+    { x: 8020, name: "SHAKI SUMMIT", note: "FIELD NOTE 05" }
+  ];
+
+  const springPads = [
+    { x: 1950, y: 420, activated: false, phase: 0 },
+    { x: 2700, y: 420, activated: false, phase: 2 }
+  ];
+  const floorSwitches = [
+    { x: 3765, label: "HOPE-AI", active: false },
+    { x: 4300, label: "ESIFARIS", active: false },
+    { x: 4800, label: "KINETIXHAND", active: false }
+  ];
+  const crownSwitch = { x: 6365, active: false };
+  const campfires = [
+    { x: 7000, reached: false, label: "REST CAMP 1" },
+    { x: 7600, reached: false, label: "REST CAMP 2" }
+  ];
+  const shieldOrbs = [
+    { x: 2470, y: 210, collected: false },
+    { x: 5810, y: 245, collected: false }
+  ];
+  const hazards = [
+    { x: 2110, range: 95, baseY: 330, amp: 40, rate: 1.4, phase: .4, kind: "spark" },
+    { x: 2800, range: 80, baseY: 320, amp: 35, rate: 1.2, phase: 2.2, kind: "spark" },
+    { x: 3580, range: 105, baseY: 322, amp: 26, rate: 1.1, phase: .6, kind: "drone" },
+    { x: 4235, range: 115, baseY: 305, amp: 32, rate: 1.25, phase: 1.8, kind: "drone" },
+    { x: 4770, range: 100, baseY: 325, amp: 28, rate: 1.3, phase: 2.8, kind: "drone" },
+    { x: 5470, range: 45, baseY: 395, amp: 5, rate: 1, phase: .5, kind: "rook" },
+    { x: 5840, range: 55, baseY: 390, amp: 9, rate: .9, phase: 1.8, kind: "knight" },
+    { x: 6140, range: 42, baseY: 395, amp: 4, rate: 1.1, phase: 2.4, kind: "rook" }
+  ];
+  hazards.forEach((hazard) => {
+    hazard.currentX = hazard.x;
+    hazard.currentY = hazard.baseY;
+  });
+
+  const player = {
+    x: 90, y: 372, width: 38, height: 48, vx: 0, vy: 0,
+    grounded: false, onBoat: false, facing: 1, jetFuel: 100, tilt: 0
   };
-}
+  const inputs = { left: false, right: false, jump: false, sprint: false };
+  const particles = [];
+  const toasts = [];
+  const fireworks = [];
+  const collected = new Set();
+  const reachedCheckpoints = new Set();
+  const activatedGates = new Set();
+  const keys = new Map([
+    ["ArrowLeft", "left"], ["a", "left"], ["A", "left"],
+    ["ArrowRight", "right"], ["d", "right"], ["D", "right"],
+    ["Space", "jump"], ["ArrowUp", "jump"], ["w", "jump"], ["W", "jump"]
+  ]);
+  const boat = { x: boatXAt(0), previousX: boatXAt(0), dx: 0, y: 400, width: 190 };
 
-function normalizeState(saved) {
-  if (!saved || typeof saved !== "object") {
-    return createDefaultState();
+  let active = false;
+  let keyboardEnabled = false;
+  let missionComplete = false;
+  let muted = true;
+  let audioContext = null;
+  let cameraX = 0;
+  let lastTimestamp = 0;
+  let accumulator = 0;
+  let frameNumber = 0;
+  let startedAt = 0;
+  let elapsedSeconds = 0;
+  let invulnerableUntil = 0;
+  let previousJump = false;
+  let lastHudFrame = 0;
+  let shields = MAX_SHIELDS;
+  let screenShake = 0;
+  let lastRespawnX = 70;
+  let lastGateMessage = -1;
+  let visualTime = 0;
+
+  function getMountainGroundY(x) {
+    if (x < 6500) return 420;
+    if (x < 7950) return 420 - ((x - 6500) / 1450) * 250;
+    return 170;
   }
 
-  const knownModules = ["Hull", "Motor", "Sensor"];
-  const completedLevels = Array.isArray(saved.completedLevels)
-    ? [...new Set(saved.completedLevels.map(Number).filter((level) => Number.isInteger(level) && level >= 1 && level <= 4))]
-    : [];
-  const beacons = Array.isArray(saved.beacons)
-    ? [...new Set(saved.beacons.map(Number).filter((beacon) => Number.isInteger(beacon) && beacon >= 1 && beacon <= 3))]
-    : [];
-  const zeroModules = Array.isArray(saved.zeroModules)
-    ? knownModules.filter((module) => saved.zeroModules.includes(module))
-    : [];
-  const coderProgress = Math.max(0, Math.min(100, Math.round((Number(saved.coderProgress) || 0) / 10) * 10));
-  const codeLines = Array.isArray(saved.codeLines) ? saved.codeLines.filter((line) => typeof line === "string").slice(-6) : [];
+  function boatXAt(time) {
+    return 760 + (Math.sin(time * .62) + 1) * 150;
+  }
 
-  return {
-    completedLevels,
-    beacons,
-    zeroModules,
-    zeroLaunched: Boolean(saved.zeroLaunched),
-    coderProgress,
-    codeLines,
-    qrScans: Math.max(0, Math.min(3, Math.floor(Number(saved.qrScans) || 0))),
-    sensorAligned: Boolean(saved.sensorAligned),
-    checkmateSolved: Boolean(saved.checkmateSolved),
-    soundMuted: saved.soundMuted !== false,
-    celebrated: Boolean(saved.celebrated)
-  };
-}
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-let storageAvailable = true;
-let storageNotice = "";
-let state = createDefaultState();
+  function roundedRectPath(target, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    target.beginPath();
+    target.moveTo(x + r, y);
+    target.lineTo(x + width - r, y);
+    target.quadraticCurveTo(x + width, y, x + width, y + r);
+    target.lineTo(x + width, y + height - r);
+    target.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    target.lineTo(x + r, y + height);
+    target.quadraticCurveTo(x, y + height, x, y + height - r);
+    target.lineTo(x, y + r);
+    target.quadraticCurveTo(x, y, x + r, y);
+    target.closePath();
+  }
 
-try {
-  const storedState = window.localStorage.getItem(storageKey);
-  if (storedState) {
-    try {
-      state = normalizeState(JSON.parse(storedState));
-    } catch (error) {
-      if (error instanceof SyntaxError) {
-        storageNotice = "Saved progress was unreadable; a fresh story is ready.";
-      } else {
-        throw error;
+  function getGroundY(x) {
+    if (x >= 650 && x <= 1150) return 560;
+    return getMountainGroundY(x);
+  }
+
+  function biomeAt(x) {
+    return biomes.findIndex((biome) => x >= biome.start && x < biome.end);
+  }
+
+  function elevationAt(x) {
+    const points = [
+      [0, 0], [1500, 0], [3200, 450], [5100, 900],
+      [6500, 1600], [7950, 3000], [WORLD_WIDTH, 3000]
+    ];
+    for (let index = 1; index < points.length; index += 1) {
+      if (x <= points[index][0]) {
+        const [x0, y0] = points[index - 1];
+        const [x1, y1] = points[index];
+        return Math.round(y0 + ((x - x0) / (x1 - x0)) * (y1 - y0));
+      }
+    }
+    return 3000;
+  }
+
+  function zoneOrbCount(zone) {
+    let count = 0;
+    orbs.forEach((orb, index) => {
+      if (orb.zone === zone && collected.has(index)) count += 1;
+    });
+    return count;
+  }
+
+  function gateIsReady(index) {
+    const gate = gates[index];
+    const orbsReady = zoneOrbCount(gate.zone) >= 3;
+    if (index === 0) return orbsReady;
+    if (index === 1) return orbsReady || springPads.every((pad) => pad.activated);
+    if (index === 2) return orbsReady || floorSwitches.every((plate) => plate.active);
+    return orbsReady || crownSwitch.active;
+  }
+
+  function gateObjective(index) {
+    const count = zoneOrbCount(index);
+    if (index === 0) return `Collect 3 Zone Orbs (${count}/3)`;
+    if (index === 1) {
+      const springs = springPads.filter((pad) => pad.activated).length;
+      return `Collect 3 Zone Orbs (${count}/3) · Activate 2 Spring Pads (${springs}/2)`;
+    }
+    if (index === 2) {
+      const switches = floorSwitches.filter((plate) => plate.active).length;
+      return `Collect 3 Zone Orbs (${count}/3) · Activate Switches (${switches}/3)`;
+    }
+    return `Collect 3 Zone Orbs (${count}/3) · Activate Golden Crown Switch`;
+  }
+
+  function currentObjective() {
+    const index = biomeAt(player.x + player.width / 2);
+    if (index >= 4) return "Summit route: reach the flag at 8,020m";
+    if (activatedGates.has(index)) return `Zone ${index + 1} clear · continue to ${biomes[index + 1].name}`;
+    const gateIndex = index;
+    return `Zone ${index + 1}: ${gateObjective(gateIndex)}`;
+  }
+
+  function playTone(kind) {
+    if (muted) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioContext) audioContext = new AudioContext();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const now = audioContext.currentTime;
+    const settings = {
+      jump: [230, 420, .12, "sine"],
+      orb: [640, 920, .1, "sine"],
+      switch: [360, 720, .28, "triangle"],
+      hit: [190, 90, .22, "sawtooth"]
+    }[kind];
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = settings[3];
+    oscillator.frequency.setValueAtTime(settings[0], now);
+    oscillator.frequency.exponentialRampToValueAtTime(settings[1], now + settings[2]);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(.1, now + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + settings[2]);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + settings[2] + .02);
+  }
+
+  function addToast(x, y, text, color = "#704c16") {
+    toasts.push({ x, y, text, color, life: 1.65, maxLife: 1.65 });
+  }
+
+  function addParticles(x, y, count, colors, speed = 2.5, kind = "spark") {
+    for (let index = 0; index < count; index += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = Math.random() * speed + .45;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * velocity,
+        vy: Math.sin(angle) * velocity - .8,
+        life: .35 + Math.random() * .5,
+        maxLife: .85,
+        size: 2 + Math.random() * 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        kind
+      });
+    }
+  }
+
+  function addFireworks(x, y) {
+    const colors = ["#d9a441", "#db7257", "#467d5b", "#f7f5eb", "#76a6b0", "#f0a3c2"];
+    for (let burst = 0; burst < 8; burst += 1) {
+      const centerX = x + (Math.random() - .5) * 420;
+      const centerY = y + (Math.random() - .5) * 210;
+      for (let index = 0; index < 30; index += 1) {
+        const angle = (index / 30) * Math.PI * 2;
+        const speed = 1.4 + Math.random() * 4.2;
+        fireworks.push({
+          x: centerX, y: centerY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: 2 + Math.random() * 3,
+          life: .9 + Math.random() * .8,
+          maxLife: 1.7,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
       }
     }
   }
-} catch (error) {
-  if (error && error.name === "SecurityError") {
-    storageAvailable = false;
-    storageNotice = "Browser storage is blocked; progress lasts for this visit.";
-  } else {
-    throw error;
-  }
-}
 
-const powerLabel = document.querySelector("#mark43-power-label");
-const powerMeter = document.querySelector("#mark43-power-meter");
-const powerFill = document.querySelector("#mark43-power-fill");
-const xpDisplay = document.querySelector("#mark43-xp");
-const missionDisplay = document.querySelector("#mark43-missions");
-const currentLevelDisplay = document.querySelector("#mark43-current-level");
-const saveStatus = document.querySelector("#mark43-save-status");
-const soundToggle = document.querySelector("#mark43-sound-toggle");
-const avatarBadge = document.querySelector("#mark43-avatar-badge");
-let audioContext = null;
-let sensorPoint = { x: 0.18, y: 0.75 };
-
-function saveState() {
-  if (!storageAvailable) {
-    return;
+  function formatTime(seconds) {
+    const total = Math.floor(seconds);
+    const minutes = Math.floor(total / 60).toString().padStart(2, "0");
+    const remainder = (total % 60).toString().padStart(2, "0");
+    return `${minutes}:${remainder}`;
   }
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(state));
-    storageNotice = "";
-  } catch (error) {
-    if (error && (error.name === "SecurityError" || error.name === "QuotaExceededError")) {
-      storageAvailable = false;
-      storageNotice = "Progress could not be saved in this browser.";
-    } else {
-      throw error;
+
+  function updateHud() {
+    document.querySelector("#timer-stat").textContent = `Time: ${formatTime(elapsedSeconds)}`;
+    const shieldText = `${"♥ ".repeat(shields)}${"♡ ".repeat(MAX_SHIELDS - shields)}`.trim();
+    const shieldStat = document.querySelector("#shield-stat");
+    shieldStat.textContent = `Shields: ${shieldText}`;
+    shieldStat.setAttribute("aria-label", `${shields} of ${MAX_SHIELDS} shields`);
+    document.querySelector("#orb-stat").textContent = `Orbs: ${collected.size}/${orbs.length}`;
+    const elevation = elevationAt(player.x);
+    const elevationText = missionComplete && elevation >= 3000
+      ? "Elevation: 3,000m+"
+      : `Elevation: ${elevation.toLocaleString()}m → 3,000m+`;
+    document.querySelector("#elevation-stat").textContent = elevationText;
+    document.querySelector("#objective-stat").textContent = currentObjective();
+  }
+
+  function addDiscovery(index) {
+    if (reachedCheckpoints.has(index)) return;
+    reachedCheckpoints.add(index);
+    const template = document.querySelector(`#discovery-template-${index + 1}`);
+    const card = template.content.firstElementChild.cloneNode(true);
+    card.dataset.discovery = String(index);
+    discoveryEmpty.hidden = true;
+    discoveryStrip.append(card);
+    document.querySelector("#discovery-count").textContent = `${reachedCheckpoints.size} / 5 field notes`;
+    const checkpoint = checkpointData[index];
+    addToast(checkpoint.x, getGroundY(checkpoint.x) - 72, `CHECKPOINT: ${checkpoint.name}!`, "#1b4332");
+    addParticles(checkpoint.x + 18, getGroundY(checkpoint.x) - 48, 25, ["#f5c55e", "#fff1bd", "#f7f4e8"], 3.2);
+    screenShake = 3;
+    lastRespawnX = Math.max(70, checkpoint.x - 42);
+    playTone("switch");
+
+    if (index === 4) {
+      missionComplete = true;
+      active = false;
+      keyboardEnabled = false;
+      clearInputs();
+      const finalStats = `Time ${formatTime(elapsedSeconds)} · ${collected.size}/${orbs.length} orbs · ${shields}/${MAX_SHIELDS} shields`;
+      document.querySelector("#final-score").textContent = finalStats;
+      victoryOverlay.hidden = false;
+      addFireworks(checkpoint.x - 20, getGroundY(checkpoint.x) - 80);
+      window.setTimeout(() => document.querySelector("#play-again").focus(), 50);
     }
   }
-}
 
-function getXp() {
-  return state.completedLevels.length * 100
-    + state.beacons.length * 10
-    + state.zeroModules.length * 5
-    + (state.zeroLaunched ? 20 : 0)
-    + state.coderProgress
-    + state.qrScans * 5
-    + (state.sensorAligned ? 20 : 0)
-    + (state.checkmateSolved ? 25 : 0);
-}
-
-function renderHud() {
-  const power = state.completedLevels.length * 25;
-  const nextLevel = Math.min(4, Math.max(pageLevel, ...state.completedLevels.map((level) => level + 1)));
-  const positions = [7, 35, 65, 93];
-
-  powerLabel.textContent = `${power}%`;
-  powerFill.style.width = `${power}%`;
-  powerMeter.setAttribute("aria-valuenow", String(power));
-  powerMeter.setAttribute("aria-valuetext", `${power} percent`);
-  xpDisplay.textContent = String(getXp());
-  missionDisplay.textContent = `${state.completedLevels.length} / 4`;
-  currentLevelDisplay.textContent = `LEVEL ${String(pageLevel).padStart(2, "0")}`;
-  soundToggle.textContent = state.soundMuted ? "Unmute Audio" : "Mute Audio";
-  soundToggle.setAttribute("aria-pressed", String(!state.soundMuted));
-  avatarBadge.style.left = `${positions[nextLevel - 1]}%`;
-
-  document.querySelectorAll("[data-world-level]").forEach((link) => {
-    const level = Number(link.dataset.worldLevel);
-    const complete = state.completedLevels.includes(level);
-    link.classList.toggle("is-complete", complete);
-    if (level === pageLevel) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
-    const marker = link.querySelector(".world-level-marker");
-    marker.textContent = complete ? "✓" : String(level).padStart(2, "0");
-  });
-
-  saveStatus.textContent = storageNotice || (storageAvailable
-    ? `AUTO-SAVE ON · ${state.completedLevels.length} / 4 LEVELS CLEARED`
-    : "SESSION-ONLY PROGRESS");
-}
-
-function persistAndRender() {
-  saveState();
-  renderAll();
-}
-
-function allLevelsComplete() {
-  return state.completedLevels.length === 4;
-}
-
-function playTone(frequency = 540, duration = 0.1) {
-  if (state.soundMuted || typeof window.AudioContext !== "function") {
-    return;
-  }
-  if (!audioContext) {
-    audioContext = new window.AudioContext();
-  }
-  if (audioContext.state === "suspended") {
-    audioContext.resume().catch(() => {
-      state.soundMuted = true;
-      saveState();
-      renderHud();
-    });
-    return;
-  }
-
-  const now = audioContext.currentTime;
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(frequency, now);
-  gain.gain.setValueAtTime(0.035, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + duration);
-}
-
-function celebrateStory() {
-  const layer = document.querySelector("#game-celebration");
-  const colors = ["#dc2626", "#f59e0b", "#06b6d4", "#f8fafc"];
-  layer.replaceChildren();
-  for (let index = 0; index < 42; index += 1) {
-    const particle = document.createElement("span");
-    particle.className = "game-particle";
-    particle.style.setProperty("--x", `${Math.random() * 100}%`);
-    particle.style.setProperty("--w", `${5 + Math.random() * 7}px`);
-    particle.style.setProperty("--h", `${8 + Math.random() * 12}px`);
-    particle.style.setProperty("--color", colors[index % colors.length]);
-    particle.style.setProperty("--delay", `${Math.random() * 0.7}s`);
-    particle.style.setProperty("--rotate", `${Math.round(Math.random() * 720 - 360)}deg`);
-    layer.append(particle);
-  }
-  window.setTimeout(() => layer.replaceChildren(), 3200);
-}
-
-function completeLevel(level) {
-  if (state.completedLevels.includes(level)) {
-    return false;
-  }
-
-  state.completedLevels.push(level);
-  state.completedLevels.sort((left, right) => left - right);
-  const shouldCelebrate = allLevelsComplete() && !state.celebrated;
-  if (shouldCelebrate) {
-    state.celebrated = true;
-  }
-  saveState();
-  renderAll();
-  playTone(740, 0.18);
-  if (shouldCelebrate) {
-    celebrateStory();
-  }
-  return true;
-}
-
-function renderLevelOne() {
-  const button = document.querySelector("#level-one-power");
-  if (!button) {
-    return;
-  }
-  const complete = state.completedLevels.includes(1);
-  button.disabled = complete;
-  button.textContent = complete
-    ? "Briefing Complete · Suit Power +25%"
-    : "Power Up Suit (+25%) & Start Journey";
-  document.querySelector("#level-one-status").textContent = complete
-    ? "Suit powered. Your journey is underway—continue to Level 2."
-    : "Complete the briefing to charge the suit and begin the journey.";
-}
-
-function renderAboutGames() {
-  const beacons = document.querySelectorAll("[data-shaki-beacon]");
-  if (!beacons.length) {
-    return;
-  }
-
-  beacons.forEach((button) => {
-    const lit = state.beacons.includes(Number(button.dataset.shakiBeacon));
-    button.classList.toggle("is-lit", lit);
-    button.setAttribute("aria-pressed", String(lit));
-  });
-  document.querySelector("#shaki-progress-label").textContent = `${state.beacons.length} / 3 lit`;
-  document.querySelector("#shaki-progress-fill").style.width = `${(state.beacons.length / 3) * 100}%`;
-  document.querySelector("#shaki-game-status").textContent = state.beacons.length === 3
-    ? "All three beacons are lit across the Shaki skyline."
-    : `Light all three to complete this objective. ${3 - state.beacons.length} remaining.`;
-
-  document.querySelectorAll("[data-zero-module]").forEach((button) => {
-    const built = state.zeroModules.includes(button.dataset.zeroModule);
-    button.classList.toggle("is-built", built);
-    button.disabled = state.zeroLaunched;
-  });
-  document.querySelector("#zero-boat").classList.toggle("is-launched", state.zeroLaunched);
-  document.querySelector("#zero-launch").disabled = state.zeroModules.length !== 3 || state.zeroLaunched;
-  document.querySelector("#zero-game-status").textContent = state.zeroLaunched
-    ? "Zero has crossed the bay and reached the rescue marker."
-    : state.zeroModules.length === 3
-      ? "All modules secured. Launch the vessel!"
-      : `Build in order: Hull → Motor → Sensor. ${state.zeroModules.length} / 3 ready.`;
-}
-
-function renderCodeLines() {
-  const terminal = document.querySelector("#terminal-lines");
-  if (!terminal) {
-    return;
-  }
-  terminal.replaceChildren();
-  if (!state.codeLines.length) {
-    const placeholder = document.createElement("p");
-    placeholder.textContent = "// waiting for first keystroke...";
-    terminal.append(placeholder);
-    return;
-  }
-  state.codeLines.forEach((code, index) => {
-    const line = document.createElement("p");
-    const number = document.createElement("span");
-    number.textContent = `${String(Math.max(1, state.coderProgress / 10 - state.codeLines.length + index + 1)).padStart(2, "0")} `;
-    line.append(number, document.createTextNode(code));
-    terminal.append(line);
-  });
-}
-
-function renderProjectsGames() {
-  const coderMeter = document.querySelector("#coder-meter");
-  if (!coderMeter) {
-    return;
-  }
-
-  document.querySelector("#coder-percent").textContent = `${state.coderProgress}%`;
-  coderMeter.setAttribute("aria-valuenow", String(state.coderProgress));
-  document.querySelector("#coder-meter-fill").style.width = `${state.coderProgress}%`;
-  const typeCodeButton = document.querySelector("#type-code");
-  typeCodeButton.disabled = state.coderProgress >= 100;
-  typeCodeButton.textContent = state.coderProgress >= 100 ? "SPRINT COMPLETE ✓" : "TYPE CODE ⌨";
-  document.querySelector("#coder-status").textContent = state.coderProgress >= 100
-    ? "Sprint complete. Project code shipped!"
-    : "Every key adds a line. Reach 100% to clear the sprint.";
-  renderCodeLines();
-
-  const qrStatus = document.querySelector("#qr-status");
-  document.querySelector("#loyalty-points").textContent = `${state.qrScans * 10} pts`;
-  qrStatus.textContent = state.qrScans >= 3
-    ? "3 / 3 orders served · Loyalty discount unlocked!"
-    : `Orders served: ${state.qrScans} / 3.`;
-  document.querySelector("#scan-order").disabled = state.qrScans >= 3;
-
-  const sensorPad = document.querySelector("#sensor-pad");
-  const sensorCursor = document.querySelector("#sensor-cursor");
-  if (state.sensorAligned) {
-    sensorPoint = { x: 0.72, y: 0.34 };
-    sensorPad.classList.add("is-aligned");
-    document.querySelector("#sensor-indicator").textContent = "TARGET LOCKED";
-    document.querySelector("#sensor-indicator").classList.add("is-aligned");
-    document.querySelector("#sensor-status").textContent = "Hand cursor aligned with the target ring.";
-  } else {
-    sensorPad.classList.remove("is-aligned");
-    document.querySelector("#sensor-indicator").textContent = "SEARCHING";
-    document.querySelector("#sensor-indicator").classList.remove("is-aligned");
-    document.querySelector("#sensor-status").textContent = "Target coordinates: 72%, 34%.";
-  }
-  sensorCursor.style.left = `${sensorPoint.x * 100}%`;
-  sensorCursor.style.top = `${sensorPoint.y * 100}%`;
-
-  const tasksComplete = state.coderProgress >= 100 && state.qrScans >= 3 && state.sensorAligned;
-  document.querySelector("#startup-status").textContent = tasksComplete
-    ? "Both startup tasks complete. Level 3 cleared!"
-    : "Finish the coding sprint, serve three orders, and align the sensor to clear Level 3.";
-}
-
-function renderFinalMission() {
-  const board = document.querySelector("#final-chessboard");
-  if (!board) {
-    return;
-  }
-
-  const source = board.querySelector('[data-square="C2"]');
-  const target = board.querySelector('[data-square="B2"]');
-  if (state.checkmateSolved) {
-    source.textContent = "";
-    source.setAttribute("aria-label", "C2, empty");
-    target.textContent = "♕";
-    target.classList.remove("is-winning-move");
-    target.classList.add("is-solved");
-    target.setAttribute("aria-label", "B2, white queen delivers checkmate");
-    board.querySelectorAll(".puzzle-square").forEach((square) => {
-      square.disabled = true;
+  function refreshGates() {
+    gates.forEach((gate, index) => {
+      if (activatedGates.has(index) || !gateIsReady(index)) return;
+      activatedGates.add(index);
+      screenShake = 3;
+      addToast(gate.x, getGroundY(gate.x) - 142, `ENERGY GATE ${index + 1} OPEN!`, "#18745d");
+      addParticles(gate.x, getGroundY(gate.x) - 75, 28, ["#8df1ca", "#f6d46f", "#fff6cf"], 3.6);
+      playTone("switch");
     });
   }
 
-  const badgeLabels = ["Briefing", "Shaki & FHN", "Tech Lab & Startups", "Grandmaster Finale"];
-  const badgeList = document.querySelector("#unlocked-badges");
-  badgeList.replaceChildren();
-  badgeLabels.forEach((label, index) => {
-    const item = document.createElement("li");
-    const icon = document.createElement("span");
-    const text = document.createElement("span");
-    const unlocked = state.completedLevels.includes(index + 1);
-    item.className = `unlocked-badge ${unlocked ? "is-unlocked" : ""}`;
-    icon.className = "unlocked-badge-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = unlocked ? "✓" : "◦";
-    text.textContent = `Level ${index + 1} · ${label}`;
-    item.append(icon, text);
-    badgeList.append(item);
-  });
-
-  const complete = allLevelsComplete();
-  document.querySelector("#finale-progress-status").textContent = complete
-    ? "All four mission badges unlocked. Suit Power is at 100%."
-    : `${state.completedLevels.length} / 4 levels complete. Finish the other levels to charge the reactor to 100%.`;
-  document.querySelector("#final-mission-status").textContent = state.checkmateSolved
-    ? complete
-      ? "Checkmate! Qb2# wins. The Mark 43 reactor is at 100%."
-      : `Checkmate! Qb2# wins. Complete ${4 - state.completedLevels.length} more level(s) to reach 100%.`
-    : "Click the highlighted B2 square to play Qb2#.";
-  document.querySelector("#full-resume-panel").hidden = !complete;
-}
-
-function renderAll() {
-  renderHud();
-  renderLevelOne();
-  renderAboutGames();
-  renderProjectsGames();
-  renderFinalMission();
-}
-
-function maybeCompleteAbout() {
-  if (state.beacons.length === 3 && state.zeroLaunched) {
-    completeLevel(2);
-  }
-}
-
-function maybeCompleteProjects() {
-  if (state.coderProgress >= 100 && state.qrScans >= 3 && state.sensorAligned) {
-    completeLevel(3);
-  }
-}
-
-function addCodeProgress() {
-  if (state.coderProgress >= 100) {
-    return;
+  function clearInputs() {
+    inputs.left = false;
+    inputs.right = false;
+    inputs.jump = false;
+    inputs.sprint = false;
+    previousJump = false;
+    touchButtons.forEach((button) => button.classList.remove("is-held"));
   }
 
-  state.coderProgress = Math.min(100, state.coderProgress + 10);
-  const code = codeSamples[(state.coderProgress / 10 - 1) % codeSamples.length];
-  state.codeLines.push(code);
-  state.codeLines = state.codeLines.slice(-6);
-  saveState();
-  renderAll();
-  playTone(480 + (state.coderProgress % 4) * 35, 0.06);
-  maybeCompleteProjects();
-}
-
-function setSensorPosition(x, y) {
-  const nextX = Math.max(0.04, Math.min(0.96, x));
-  const nextY = Math.max(0.08, Math.min(0.92, y));
-  sensorPoint = { x: nextX, y: nextY };
-
-  const cursor = document.querySelector("#sensor-cursor");
-  if (cursor) {
-    cursor.style.left = `${nextX * 100}%`;
-    cursor.style.top = `${nextY * 100}%`;
+  function respawnAtCheckpoint() {
+    player.x = lastRespawnX;
+    player.y = getGroundY(player.x + player.width / 2) - player.height;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = true;
+    player.onBoat = false;
+    player.jetFuel = 100;
+    shields = MAX_SHIELDS;
+    invulnerableUntil = elapsedSeconds + 2.4;
+    cameraX = clamp(player.x - 320, 0, WORLD_WIDTH - VIEW_WIDTH);
+    clearInputs();
+    addToast(player.x + 40, player.y - 20, "Back at the last checkpoint!", "#1b4332");
+    addParticles(player.x + 19, player.y + 24, 24, ["#f3c45f", "#dd7453", "#fff0bc"], 3.4);
+    screenShake = 3;
+    updateHud();
   }
 
-  const pad = document.querySelector("#sensor-pad");
-  if (!pad || state.sensorAligned) {
-    return;
-  }
-  const bounds = pad.getBoundingClientRect();
-  const distance = Math.hypot((nextX - 0.72) * bounds.width, (nextY - 0.34) * bounds.height);
-  if (distance <= Math.min(bounds.width, bounds.height) * 0.18) {
-    state.sensorAligned = true;
-    saveState();
-    renderAll();
-    playTone(780, 0.16);
-    maybeCompleteProjects();
-  }
-}
-
-function maybeCelebrateOnLoad() {
-  if (allLevelsComplete() && !state.celebrated) {
-    state.celebrated = true;
-    saveState();
-    celebrateStory();
-  }
-}
-
-function handleBeaconClick(button) {
-  const beacon = Number(button.dataset.shakiBeacon);
-  if (state.beacons.includes(beacon)) {
-    return;
-  }
-  state.beacons.push(beacon);
-  state.beacons.sort((left, right) => left - right);
-  saveState();
-  renderAll();
-  playTone(440 + state.beacons.length * 75);
-  maybeCompleteAbout();
-}
-
-function handleModuleClick(button) {
-  if (state.zeroLaunched) {
-    return;
-  }
-  const order = ["Hull", "Motor", "Sensor"];
-  const selected = button.dataset.zeroModule;
-  const expected = order[state.zeroModules.length];
-  if (selected !== expected) {
-    state.zeroModules = [];
-    saveState();
-    renderAll();
-    document.querySelector("#zero-game-status").textContent = "Wrong order. Rebuild Hull → Motor → Sensor.";
-    playTone(220, 0.12);
-    return;
-  }
-  state.zeroModules.push(selected);
-  saveState();
-  renderAll();
-  playTone(460 + state.zeroModules.length * 60);
-}
-
-function launchZero() {
-  if (state.zeroModules.length !== 3 || state.zeroLaunched) {
-    return;
-  }
-  state.zeroLaunched = true;
-  saveState();
-  renderAll();
-  playTone(360, 0.2);
-  window.setTimeout(maybeCompleteAbout, 1150);
-}
-
-function scanOrder() {
-  if (state.qrScans >= 3) {
-    return;
-  }
-  state.qrScans += 1;
-  saveState();
-  renderAll();
-  playTone(520 + state.qrScans * 60);
-  maybeCompleteProjects();
-}
-
-function solveFinalPuzzle(square) {
-  if (state.checkmateSolved) {
-    return;
-  }
-  if (square.dataset.square !== "B2") {
-    document.querySelector("#final-mission-status").textContent = "Try the glowing B2 square: move the white queen from C2 to B2#.";
-    return;
+  function takeHit(x, y) {
+    if (elapsedSeconds < invulnerableUntil || missionComplete) return;
+    shields = Math.max(0, shields - 1);
+    invulnerableUntil = elapsedSeconds + 1.8;
+    player.x = Math.max(0, player.x - 48);
+    player.vy = -5.2;
+    player.grounded = false;
+    player.onBoat = false;
+    screenShake = 3;
+    addParticles(x, y, 22, ["#ff914f", "#ffd16e", "#e85e4f", "#fff0bc"], 4, "flame");
+    addToast(player.x, player.y - 15, `Shield hit · ${shields} remaining`, "#ad493f");
+    playTone("hit");
+    if (shields === 0) respawnAtCheckpoint();
+    updateHud();
   }
 
-  state.checkmateSolved = true;
-  saveState();
-  renderAll();
-  playTone(850, 0.2);
-  completeLevel(4);
-}
+  function collectOrb(index) {
+    if (collected.has(index)) return;
+    collected.add(index);
+    const orb = orbs[index];
+    addToast(orb.x, orb.y - 22, `+100 XP · ${orb.label}!`, "#885c13");
+    addParticles(orb.x, orb.y, 16, ["#ffe38b", "#f1b84e", "#fff4ca"], 2.8, "spark");
+    playTone("orb");
+    refreshGates();
+  }
 
-function resetFullStory() {
-  try {
-    window.localStorage.removeItem(storageKey);
-  } catch (error) {
-    if (error && error.name === "SecurityError") {
-      storageNotice = "Storage is blocked; the story will reset for this visit.";
-    } else {
-      throw error;
+  function activateSwitch(plate) {
+    if (plate.active) return;
+    plate.active = true;
+    screenShake = 3;
+    addToast(plate.x, 374, `${plate.label} SWITCH ONLINE!`, "#167c6c");
+    addParticles(plate.x, 407, 25, ["#8df1ca", "#f4d36a", "#e8fff5"], 3.1);
+    playTone("switch");
+    refreshGates();
+  }
+
+  function updatePhysics() {
+    frameNumber += 1;
+    elapsedSeconds = Math.max(0, (performance.now() - startedAt) / 1000);
+    screenShake = Math.max(0, screenShake - .18);
+
+    const oldBoatX = boat.x;
+    boat.previousX = oldBoatX;
+    boat.x = boatXAt(elapsedSeconds);
+    boat.dx = boat.x - oldBoatX;
+    if (player.onBoat) player.x += boat.dx;
+
+    const horizontal = Number(inputs.right) - Number(inputs.left);
+    const speed = inputs.sprint ? 5 : 3.8;
+    player.vx = horizontal * speed;
+    if (horizontal !== 0) player.facing = horizontal;
+
+    const previousX = player.x;
+    player.x = clamp(player.x + player.vx, 0, WORLD_WIDTH - player.width);
+    for (let index = 0; index < gates.length; index += 1) {
+      const gate = gates[index];
+      if (activatedGates.has(index)) continue;
+      if (player.x + player.width > gate.x && player.x < gate.x + 16) {
+        player.x = previousX <= gate.x ? gate.x - player.width : gate.x + 16;
+        player.vx = 0;
+        if (lastGateMessage !== index || frameNumber % 90 === 0) {
+          addToast(gate.x, getGroundY(gate.x) - 146, gateObjective(index), "#773f82");
+          lastGateMessage = index;
+        }
+      }
+    }
+
+    const jumpStarted = inputs.jump && !previousJump && player.grounded;
+    if (jumpStarted) {
+      player.vy = -11.5;
+      player.grounded = false;
+      player.onBoat = false;
+      playTone("jump");
+    }
+
+    const boosting = inputs.jump && !player.grounded && player.jetFuel > 0;
+    if (boosting) {
+      player.vy = Math.max(player.vy - .75, -7.2);
+      player.jetFuel = Math.max(0, player.jetFuel - 1.05);
+      if (frameNumber % 2 === 0) {
+        addParticles(player.x + player.width / 2, player.y + player.height - 2, 2, ["#ff9b43", "#e45b43", "#ffd267"], 3.1, "flame");
+      }
+    } else if (jumpStarted && frameNumber % 2 === 0) {
+      addParticles(player.x + player.width / 2, player.y + player.height - 1, 2, ["#ff9b43", "#e45b43"], 2.6, "flame");
+    }
+
+    const previousBottom = player.y + player.height;
+    player.vy = Math.min(player.vy + .55, 14);
+    player.y += player.vy;
+    player.grounded = false;
+    player.onBoat = false;
+
+    for (const platform of platforms) {
+      const overlaps = player.x + player.width > platform.x && player.x < platform.x + platform.width;
+      if (overlaps && player.vy >= 0 && previousBottom <= platform.y + 4 && player.y + player.height >= platform.y) {
+        player.y = platform.y - player.height;
+        player.vy = 0;
+        player.grounded = true;
+        break;
+      }
+    }
+
+    const boatTop = boat.y;
+    const onBoatSpan = player.x + player.width > boat.x && player.x < boat.x + boat.width;
+    if (onBoatSpan && player.vy >= 0 && previousBottom <= boatTop + 8 && player.y + player.height >= boatTop) {
+      player.y = boatTop - player.height;
+      player.vy = 0;
+      player.grounded = true;
+      player.onBoat = true;
+    }
+
+    const groundY = getGroundY(player.x + player.width / 2);
+    if (groundY < VIEW_HEIGHT + 1 && player.y + player.height >= groundY) {
+      player.y = groundY - player.height;
+      player.vy = 0;
+      player.grounded = true;
+    }
+    if (player.grounded) player.jetFuel = Math.min(100, player.jetFuel + 2.4);
+
+    springPads.forEach((pad) => {
+      const overlaps = player.x + player.width > pad.x - 32 && player.x < pad.x + 32;
+      if (overlaps && player.grounded && Math.abs(player.y + player.height - pad.y) <= 8 && !pad.activated) {
+        pad.activated = true;
+        player.vy = -17;
+        player.grounded = false;
+        screenShake = 3;
+        addToast(pad.x, 355, "SPRING BOOST!", "#238c6a");
+        addParticles(pad.x, 414, 24, ["#8df1ca", "#f6d46f", "#fff5d5"], 3.3);
+        playTone("switch");
+        refreshGates();
+      }
+    });
+
+    if (player.grounded) {
+      floorSwitches.forEach((plate) => {
+        const onGround = player.y + player.height >= getGroundY(plate.x) - 8;
+        if (onGround && player.x + player.width > plate.x - 24 && player.x < plate.x + 24) activateSwitch(plate);
+      });
+      const onGround = player.y + player.height >= getGroundY(crownSwitch.x) - 8;
+      if (onGround && player.x + player.width > crownSwitch.x - 28 && player.x < crownSwitch.x + 28 && !crownSwitch.active) {
+        crownSwitch.active = true;
+        screenShake = 3;
+        addToast(crownSwitch.x, 354, "GOLDEN CROWN SWITCH!", "#a87318");
+        addParticles(crownSwitch.x, 408, 30, ["#fbe27f", "#fff4c4", "#e6a93c"], 3.5);
+        playTone("switch");
+        refreshGates();
+      }
+    }
+
+    player.tilt += ((horizontal * .07) - player.tilt) * .14;
+    previousJump = inputs.jump;
+
+    for (let index = 0; index < orbs.length; index += 1) {
+      if (collected.has(index)) continue;
+      const orb = orbs[index];
+      const closestX = clamp(orb.x, player.x, player.x + player.width);
+      const closestY = clamp(orb.y, player.y, player.y + player.height);
+      if (Math.hypot(orb.x - closestX, orb.y - closestY) < 24) collectOrb(index);
+    }
+
+    shieldOrbs.forEach((orb) => {
+      if (orb.collected) return;
+      const closestX = clamp(orb.x, player.x, player.x + player.width);
+      const closestY = clamp(orb.y, player.y, player.y + player.height);
+      if (Math.hypot(orb.x - closestX, orb.y - closestY) < 27) {
+        orb.collected = true;
+        shields = Math.min(MAX_SHIELDS, shields + 1);
+        addToast(orb.x, orb.y - 20, shields === MAX_SHIELDS ? "Shield charge collected · full!" : "+1 Mark-43 Shield!", "#17785b");
+        addParticles(orb.x, orb.y, 22, ["#73e6ae", "#d4ffdc", "#f8f6df"], 3);
+        screenShake = 2.2;
+        updateHud();
+      }
+    });
+
+    hazards.forEach((hazard) => {
+      hazard.currentX = hazard.x + Math.sin(elapsedSeconds * hazard.rate + hazard.phase) * hazard.range;
+      hazard.currentY = hazard.baseY + Math.sin(elapsedSeconds * 2.1 + hazard.phase) * hazard.amp;
+      const collision = player.x < hazard.currentX + 27 && player.x + player.width > hazard.currentX - 27 &&
+        player.y < hazard.currentY + 24 && player.y + player.height > hazard.currentY - 24;
+      if (collision) takeHit(hazard.currentX, hazard.currentY);
+    });
+
+    campfires.forEach((campfire) => {
+      if (campfire.reached || !player.grounded) return;
+      if (player.x + player.width > campfire.x - 24 && player.x < campfire.x + 24) {
+        campfire.reached = true;
+        lastRespawnX = campfire.x - 32;
+        addToast(campfire.x, getGroundY(campfire.x) - 78, `${campfire.label} · CHECKPOINT SAVED`, "#b66d36");
+        addParticles(campfire.x, getGroundY(campfire.x) - 28, 20, ["#f08a4d", "#ffd16e", "#fff0bc"], 2.8, "flame");
+      }
+    });
+
+    if (player.y > VIEW_HEIGHT + 70) takeHit(player.x + player.width / 2, VIEW_HEIGHT - 12);
+
+    for (let index = 0; index < checkpointData.length; index += 1) {
+      if (player.x + player.width >= checkpointData[index].x && !reachedCheckpoints.has(index)) {
+        addDiscovery(index);
+        if (missionComplete) break;
+      }
+    }
+
+    particles.forEach((particle) => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy += particle.kind === "flame" ? .045 : .09;
+      particle.life -= 1 / 60;
+    });
+    for (let index = particles.length - 1; index >= 0; index -= 1) {
+      if (particles[index].life <= 0) particles.splice(index, 1);
+    }
+    toasts.forEach((toast) => {
+      toast.y -= .62;
+      toast.life -= 1 / 60;
+    });
+    for (let index = toasts.length - 1; index >= 0; index -= 1) {
+      if (toasts[index].life <= 0) toasts.splice(index, 1);
+    }
+    fireworks.forEach((particle) => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy += .055;
+      particle.life -= 1 / 60;
+    });
+    for (let index = fireworks.length - 1; index >= 0; index -= 1) {
+      if (fireworks[index].life <= 0) fireworks.splice(index, 1);
+    }
+
+    refreshGates();
+    cameraX = clamp(player.x - 320, 0, WORLD_WIDTH - VIEW_WIDTH);
+    if (frameNumber - lastHudFrame >= 6) {
+      updateHud();
+      lastHudFrame = frameNumber;
     }
   }
-  state = createDefaultState();
-  window.location.href = "index.html";
-}
 
-document.querySelector("#level-one-power")?.addEventListener("click", () => {
-  if (completeLevel(1)) {
-    document.querySelector("#level-one-status").textContent = "Suit powered by 25%. Your journey is underway!";
+  function drawGradientSky() {
+    context.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+    biomes.forEach((biome) => {
+      const left = Math.max(cameraX, biome.start);
+      const right = Math.min(cameraX + VIEW_WIDTH, biome.end);
+      if (right <= left) return;
+      const gradient = context.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
+      biome.sky.forEach((color, index) => gradient.addColorStop(index / (biome.sky.length - 1), color));
+      context.fillStyle = gradient;
+      context.fillRect(left - cameraX, 0, right - left + 1, VIEW_HEIGHT);
+    });
   }
-});
 
-document.querySelectorAll("[data-shaki-beacon]").forEach((button) => {
-  button.addEventListener("click", () => handleBeaconClick(button));
-});
+  function drawCelestialBodies(time) {
+    const bodies = [
+      { x: 300, y: 104, color: "#ffe092", radius: 34, glow: "#ffb35a" },
+      { x: 2840, y: 94, color: "#fff2bc", radius: 27, glow: "#ffe398" },
+      { x: 3990, y: 82, color: "#fff0df", radius: 25, glow: "#c5b7ff" },
+      { x: 5660, y: 92, color: "#fff0dc", radius: 24, glow: "#f4bca7" },
+      { x: 7660, y: 76, color: "#f2fbff", radius: 27, glow: "#b1d9ff" }
+    ];
+    bodies.forEach((body) => {
+      const x = body.x - cameraX * .24;
+      if (x < -100 || x > VIEW_WIDTH + 100) return;
+      const glow = context.createRadialGradient(x, body.y, 2, x, body.y, body.radius * 2.8);
+      glow.addColorStop(0, `${body.glow}88`);
+      glow.addColorStop(1, `${body.glow}00`);
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(x, body.y, body.radius * 2.8, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = body.color;
+      context.beginPath();
+      context.arc(x, body.y, body.radius + Math.sin(time * .8) * 1.2, 0, Math.PI * 2);
+      context.fill();
+    });
+  }
 
-document.querySelectorAll("[data-zero-module]").forEach((button) => {
-  button.addEventListener("click", () => handleModuleClick(button));
-});
+  function drawCloud(x, y, scale = 1, alpha = .62, color = "#fffdf7") {
+    context.save();
+    context.globalAlpha = alpha;
+    context.fillStyle = color;
+    context.beginPath();
+    context.ellipse(x, y, 38 * scale, 13 * scale, 0, 0, Math.PI * 2);
+    context.ellipse(x - 23 * scale, y + 3 * scale, 19 * scale, 10 * scale, 0, 0, Math.PI * 2);
+    context.ellipse(x + 21 * scale, y + 2 * scale, 22 * scale, 11 * scale, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
 
-document.querySelector("#zero-launch")?.addEventListener("click", launchZero);
-document.querySelector("#type-code")?.addEventListener("click", () => addCodeProgress());
-document.querySelector("#scan-order")?.addEventListener("click", scanOrder);
+  function drawClouds(time) {
+    for (let index = 0; index < 32; index += 1) {
+      const worldX = index * 300 + 100;
+      const x = worldX - cameraX * .27 + time * 10 * (index % 2 ? 1 : -.6);
+      if (x < -110 || x > VIEW_WIDTH + 110) continue;
+      const biomeIndex = biomeAt(worldX);
+      const color = biomeIndex >= 2 ? "#e5ddf3" : "#fff8e6";
+      drawCloud(x, 58 + (index * 47) % 150 + Math.sin(time * .45 + index) * 5, .45 + (index % 3) * .15, biomeIndex >= 2 ? .18 : .5, color);
+    }
+  }
 
-const sensorPad = document.querySelector("#sensor-pad");
-if (sensorPad) {
-  const moveSensorFromPointer = (event) => {
-    const bounds = sensorPad.getBoundingClientRect();
-    setSensorPosition((event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height);
-  };
-  sensorPad.addEventListener("pointermove", moveSensorFromPointer);
-  sensorPad.addEventListener("pointerdown", moveSensorFromPointer);
-  sensorPad.addEventListener("keydown", (event) => {
-    const movement = {
-      ArrowUp: [0, -0.04],
-      ArrowDown: [0, 0.04],
-      ArrowLeft: [-0.04, 0],
-      ArrowRight: [0.04, 0]
-    }[event.key];
-    if (!movement) {
+  function drawStars(time) {
+    biomes.slice(2).forEach((biome, biomeIndex) => {
+      for (let index = 0; index < 48; index += 1) {
+        const worldX = biome.start + ((index * 137 + 51) % (biome.end - biome.start));
+        const x = worldX - cameraX * .54;
+        if (x < -3 || x > VIEW_WIDTH + 3) continue;
+        const y = 18 + ((index * 73 + biomeIndex * 21) % 220);
+        const alpha = .28 + (Math.sin(time * 2.2 + index * 1.7) + 1) * .31;
+        context.fillStyle = `rgba(255,249,224,${alpha})`;
+        context.beginPath();
+        context.arc(x, y, index % 8 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+        context.fill();
+      }
+    });
+  }
+
+  function drawParallaxHills(factor, baseY, color, amplitude, spacing) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(0, VIEW_HEIGHT);
+    const start = Math.floor((cameraX * factor) / spacing) - 2;
+    const end = start + Math.ceil(VIEW_WIDTH / spacing) + 4;
+    for (let index = start; index <= end; index += 1) {
+      const worldX = index * spacing;
+      const screenX = worldX - cameraX * factor;
+      const hillY = baseY - Math.sin(index * 1.73) * amplitude - Math.cos(index * .62) * amplitude * .38;
+      context.lineTo(screenX, hillY);
+    }
+    context.lineTo(VIEW_WIDTH, VIEW_HEIGHT);
+    context.closePath();
+    context.fill();
+  }
+
+  function drawDistantLand(time) {
+    const zone = biomeAt(cameraX + VIEW_WIDTH / 2);
+    if (zone < 2) {
+      drawParallaxHills(.14, 340, "rgba(61,104,75,.38)", 35, 205);
+      drawParallaxHills(.24, 386, "rgba(54,104,73,.48)", 25, 165);
+    } else {
+      drawParallaxHills(.17, 366, "rgba(20,35,55,.52)", 44, 230);
+      drawParallaxHills(.3, 409, "rgba(27,42,58,.68)", 27, 170);
+    }
+    if (cameraX + VIEW_WIDTH > 6200) drawSnowPeaks();
+    drawClouds(time);
+    drawCelestialBodies(time);
+    drawStars(time);
+  }
+
+  function drawSnowPeaks() {
+    for (let index = 0; index < 10; index += 1) {
+      const worldX = 6540 + index * 210;
+      const x = worldX - cameraX * .42;
+      if (x < -180 || x > VIEW_WIDTH + 180) continue;
+      const peakY = 78 + (index % 4) * 25;
+      context.fillStyle = index % 2 ? "rgba(197,218,229,.48)" : "rgba(236,245,247,.7)";
+      context.beginPath();
+      context.moveTo(x - 150, 445);
+      context.lineTo(x, peakY);
+      context.lineTo(x + 165, 445);
+      context.closePath();
+      context.fill();
+      context.fillStyle = "rgba(255,255,255,.9)";
+      context.beginPath();
+      context.moveTo(x - 39, peakY + 62);
+      context.lineTo(x, peakY);
+      context.lineTo(x + 45, peakY + 59);
+      context.lineTo(x + 11, peakY + 48);
+      context.lineTo(x - 8, peakY + 72);
+      context.closePath();
+      context.fill();
+    }
+  }
+
+  function drawWater(time) {
+    const bayLeft = Math.max(cameraX, 620);
+    const bayRight = Math.min(cameraX + VIEW_WIDTH, 1180);
+    if (bayRight > bayLeft) {
+      const gradient = context.createLinearGradient(0, 370, 0, VIEW_HEIGHT);
+      gradient.addColorStop(0, "#62afbd");
+      gradient.addColorStop(1, "#287d9b");
+      context.fillStyle = gradient;
+      context.fillRect(bayLeft - cameraX, 365, bayRight - bayLeft, VIEW_HEIGHT - 365);
+      drawWaves(bayLeft, bayRight, 374, time, "#d5f3e7");
+    }
+
+    const bridgeLeft = Math.max(cameraX, 5100);
+    const bridgeRight = Math.min(cameraX + VIEW_WIDTH, 6500);
+    if (bridgeRight > bridgeLeft) {
+      const gradient = context.createLinearGradient(0, 415, 0, VIEW_HEIGHT);
+      gradient.addColorStop(0, "#4a728c");
+      gradient.addColorStop(1, "#243a61");
+      context.fillStyle = gradient;
+      context.fillRect(bridgeLeft - cameraX, 408, bridgeRight - bridgeLeft, VIEW_HEIGHT - 408);
+      drawWaves(bridgeLeft, bridgeRight, 430, time, "#b8d5ef");
+    }
+  }
+
+  function drawWaves(left, right, baseY, time, color) {
+    for (let row = 0; row < 7; row += 1) {
+      context.beginPath();
+      for (let x = left; x <= right; x += 18) {
+        const waveY = baseY + row * 14 + Math.sin(x * .026 + time * 2.6 + row) * 3.2;
+        if (x === left) context.moveTo(x - cameraX, waveY);
+        else context.lineTo(x - cameraX, waveY);
+      }
+      context.strokeStyle = `${color}${row % 2 ? "86" : "bb"}`;
+      context.lineWidth = row % 3 === 0 ? 2 : 1;
+      context.stroke();
+    }
+  }
+
+  function drawTrees(time) {
+    const first = Math.floor(cameraX / 150) - 2;
+    const last = Math.ceil((cameraX + VIEW_WIDTH) / 150) + 2;
+    for (let index = first; index <= last; index += 1) {
+      const x = index * 150 + 85;
+      const zone = biomeAt(x);
+      if (zone > 1 || (x > 615 && x < 1185)) continue;
+      const y = getGroundY(x);
+      if (y > 430) continue;
+      const sway = Math.sin(time * 1.6 + index) * 3;
+      const screenX = x - cameraX;
+      context.fillStyle = "#735339";
+      context.fillRect(screenX - 3, y - 46, 7, 46);
+      context.fillStyle = zone === 0 ? "#426b4c" : "#3c7857";
+      context.beginPath();
+      context.arc(screenX + sway, y - 55, 18, 0, Math.PI * 2);
+      context.arc(screenX - 12 + sway, y - 46, 13, 0, Math.PI * 2);
+      context.arc(screenX + 12 + sway, y - 46, 13, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
+  function drawCampusAndCity() {
+    const campus = [
+      { x: 1650, w: 150, h: 130, label: "ADA CS", color: "#eee6d4" },
+      { x: 1840, w: 125, h: 98, label: "SITE 1101", color: "#d4e4dd" },
+      { x: 2150, w: 150, h: 115, label: "ADA", color: "#e8e4d8" },
+      { x: 2520, w: 138, h: 100, label: "ROBOTICS", color: "#d8e6df" },
+      { x: 2790, w: 150, h: 140, label: "CODE LAB", color: "#eee8d8" }
+    ];
+    campus.forEach((building) => {
+      const x = building.x - cameraX * .84;
+      if (x > VIEW_WIDTH || x + building.w < -12) return;
+      const y = 420 - building.h;
+      context.fillStyle = "rgba(33,63,59,.18)";
+      context.fillRect(x + 8, y + 8, building.w, building.h);
+      context.fillStyle = building.color;
+      context.fillRect(x, y, building.w, building.h);
+      context.fillStyle = "#8aac9c";
+      context.fillRect(x + 12, y - 10, building.w - 24, 10);
+      context.fillStyle = "#547a72";
+      for (let row = 0; row < 3; row += 1) {
+        for (let col = 0; col < Math.floor(building.w / 30); col += 1) context.fillRect(x + 14 + col * 27, y + 17 + row * 25, 12, 12);
+      }
+      context.fillStyle = "#294e48";
+      context.font = "600 11px 'Plus Jakarta Sans', sans-serif";
+      context.fillText(building.label, x + 12, y + building.h - 12);
+    });
+
+    const towers = [
+      { x: 3290, w: 105, h: 165, label: "Hope-AI", color: "#1d3155" },
+      { x: 3445, w: 120, h: 215, label: "Esifaris", color: "#27355d" },
+      { x: 3620, w: 112, h: 145, label: "KinetixHand", color: "#1b3c58" },
+      { x: 3790, w: 130, h: 195, label: "NationForge", color: "#2c3157" },
+      { x: 3990, w: 120, h: 176, label: "AI STUDIO", color: "#21425c" },
+      { x: 4205, w: 115, h: 222, label: "HOPE LAB", color: "#292f56" },
+      { x: 4400, w: 130, h: 170, label: "IDEAS", color: "#1a3e57" },
+      { x: 4610, w: 115, h: 210, label: "BUILD", color: "#30335b" },
+      { x: 4800, w: 110, h: 155, label: "LAUNCH", color: "#214454" }
+    ];
+    towers.forEach((tower, index) => {
+      const x = tower.x - cameraX * .84;
+      if (x > VIEW_WIDTH || x + tower.w < -12) return;
+      const y = 420 - tower.h;
+      context.fillStyle = tower.color;
+      context.fillRect(x, y, tower.w, tower.h);
+      context.fillStyle = "rgba(255,207,129,.8)";
+      for (let row = 0; row < Math.floor(tower.h / 27); row += 1) {
+        for (let col = 0; col < 3; col += 1) {
+          const lit = (row * 3 + col + index) % 4 !== 0;
+          context.fillStyle = lit ? "rgba(255,213,137,.84)" : "rgba(112,164,205,.27)";
+          context.fillRect(x + 12 + col * 31, y + 18 + row * 25, 13, 9);
+        }
+      }
+      context.shadowColor = "#70e5df";
+      context.shadowBlur = 12;
+      context.fillStyle = "#b8f5e8";
+      context.font = "700 10px 'Plus Jakarta Sans', sans-serif";
+      context.fillText(tower.label, x + 8, y + 12);
+      context.shadowBlur = 0;
+      context.strokeStyle = "rgba(113,233,226,.5)";
+      context.lineWidth = 2;
+      context.strokeRect(x - 2, y - 4, tower.w + 4, 3);
+    });
+  }
+
+  function drawGround() {
+    biomes.forEach((biome, index) => {
+      const left = Math.max(cameraX, biome.start);
+      const right = Math.min(cameraX + VIEW_WIDTH, biome.end);
+      if (right <= left || index === 3) return;
+      const screenLeft = left - cameraX;
+      const screenRight = right - cameraX;
+      context.beginPath();
+      context.moveTo(screenLeft, getGroundY(left));
+      for (let x = left + 12; x < right; x += 12) context.lineTo(x - cameraX, getGroundY(x));
+      context.lineTo(screenRight, getGroundY(right));
+      context.lineTo(screenRight, VIEW_HEIGHT);
+      context.lineTo(screenLeft, VIEW_HEIGHT);
+      context.closePath();
+      context.fillStyle = biome.ground;
+      context.fill();
+      context.beginPath();
+      context.moveTo(screenLeft, getGroundY(left));
+      for (let x = left + 12; x < right; x += 12) context.lineTo(x - cameraX, getGroundY(x));
+      context.lineTo(screenRight, getGroundY(right));
+      context.strokeStyle = index === 4 ? "#fff" : "#416b4d";
+      context.lineWidth = 3;
+      context.stroke();
+    });
+
+    drawChessBridge();
+    drawGrass();
+    drawSnowRidges();
+  }
+
+  function drawChessBridge() {
+    const left = Math.max(cameraX, 5100);
+    const right = Math.min(cameraX + VIEW_WIDTH, 6500);
+    for (let x = Math.floor(left / 44) * 44; x < right; x += 44) {
+      const screenX = x - cameraX;
+      const cell = Math.floor(x / 44);
+      context.fillStyle = cell % 2 ? "#e8e4d7" : "#313c54";
+      context.fillRect(screenX, 420, 44, 22);
+      context.fillStyle = cell % 2 ? "rgba(255,255,255,.65)" : "rgba(174,199,230,.38)";
+      context.fillRect(screenX, 420, 44, 3);
+    }
+    if (right > left) {
+      context.fillStyle = "#6e8198";
+      context.fillRect(left - cameraX, 442, right - left, 6);
+    }
+  }
+
+  function drawGrass() {
+    const first = Math.floor(cameraX / 30) - 2;
+    const last = Math.ceil((cameraX + VIEW_WIDTH) / 30) + 2;
+    for (let index = first; index <= last; index += 1) {
+      const x = index * 30 + 9;
+      const zone = biomeAt(x);
+      if (zone > 2 || (x > 620 && x < 1180)) continue;
+      const y = getGroundY(x);
+      if (y > 430) continue;
+      const screenX = x - cameraX;
+      const sway = Math.sin(visualTime * 2.3 + x * .03) * 3;
+      context.strokeStyle = zone === 2 ? "rgba(108,186,133,.78)" : "rgba(52,104,58,.76)";
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(screenX, y - 1);
+      context.quadraticCurveTo(screenX + sway, y - 8 - (index % 3) * 2, screenX + sway * 1.5, y - 13 - (index % 3) * 2);
+      context.stroke();
+    }
+  }
+
+  function drawSnowRidges() {
+    const first = Math.floor(Math.max(cameraX, 6500) / 95) - 1;
+    const last = Math.ceil(Math.min(cameraX + VIEW_WIDTH, WORLD_WIDTH) / 95) + 1;
+    for (let index = first; index <= last; index += 1) {
+      const x = index * 95 + 32;
+      const y = getGroundY(x);
+      if (y >= VIEW_HEIGHT) continue;
+      const screenX = x - cameraX;
+      context.fillStyle = "rgba(255,255,255,.88)";
+      context.beginPath();
+      context.moveTo(screenX - 19, y + 4);
+      context.lineTo(screenX, y - 7);
+      context.lineTo(screenX + 25, y + 4);
+      context.closePath();
+      context.fill();
+    }
+  }
+
+  function drawPlatforms(time) {
+    platforms.forEach((platform) => {
+      const x = platform.x - cameraX;
+      if (x + platform.width < -5 || x > VIEW_WIDTH + 5) return;
+      if (platform.mountain) {
+        context.fillStyle = "#8898a0";
+        context.beginPath();
+        context.moveTo(x, platform.y + 14);
+        context.lineTo(x + 16, platform.y);
+        context.lineTo(x + platform.width - 6, platform.y);
+        context.lineTo(x + platform.width, platform.y + 18);
+        context.closePath();
+        context.fill();
+        context.fillStyle = "#f5fbfb";
+        context.fillRect(x + 12, platform.y, platform.width - 25, 5);
+      } else {
+        context.fillStyle = "rgba(26,52,61,.38)";
+        roundedRectPath(context, x + 2, platform.y + 5, platform.width, 13, 5);
+        context.fill();
+        context.fillStyle = "#f8f3df";
+        roundedRectPath(context, x, platform.y, platform.width, 12, 5);
+        context.fill();
+        context.fillStyle = "#98bf86";
+        context.fillRect(x + 8, platform.y + 9, Math.max(0, platform.width - 16), 4);
+        context.fillStyle = "rgba(255,255,255,.8)";
+        context.fillRect(x + 10, platform.y + 2, Math.max(0, platform.width - 20), 2);
+      }
+    });
+
+    orbs.forEach((orb, index) => {
+      if (collected.has(index)) return;
+      const x = orb.x - cameraX;
+      if (x < -32 || x > VIEW_WIDTH + 32) return;
+      const y = orb.y + Math.sin(time * 3 + index) * 4;
+      const hue = orb.zone >= 2 ? "105,233,221" : "255,202,91";
+      const glow = context.createRadialGradient(x, y, 2, x, y, 24);
+      glow.addColorStop(0, `rgba(${hue},.8)`);
+      glow.addColorStop(1, `rgba(${hue},0)`);
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(x, y, 24, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = `rgba(${hue},.82)`;
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.arc(x, y, 12 + Math.sin(time * 4 + index) * 2, 0, Math.PI * 2);
+      context.stroke();
+      context.fillStyle = orb.zone >= 2 ? "#b9fff0" : "#ffe28a";
+      context.beginPath();
+      context.arc(x, y, 7, 0, Math.PI * 2);
+      context.fill();
+    });
+
+    shieldOrbs.forEach((orb) => {
+      if (orb.collected) return;
+      const x = orb.x - cameraX;
+      const y = orb.y + Math.sin(time * 2.6) * 4;
+      if (x < -30 || x > VIEW_WIDTH + 30) return;
+      context.shadowColor = "#68e5a1";
+      context.shadowBlur = 18;
+      context.fillStyle = "#69d99a";
+      context.beginPath();
+      context.arc(x, y, 10, 0, Math.PI * 2);
+      context.fill();
+      context.shadowBlur = 0;
+      context.fillStyle = "#effff1";
+      context.font = "700 11px 'Plus Jakarta Sans', sans-serif";
+      context.textAlign = "center";
+      context.fillText("+", x, y + 4);
+      context.textAlign = "start";
+    });
+  }
+
+  function drawBoat(time) {
+    const x = boat.x - cameraX;
+    if (x < -220 || x > VIEW_WIDTH + 220) return;
+    const y = boat.y + Math.sin(time * 2.2) * 4;
+    context.save();
+    context.translate(x, y);
+    context.shadowColor = "#82ecdd";
+    context.shadowBlur = 13;
+    context.fillStyle = "#1c5867";
+    context.beginPath();
+    context.moveTo(-boat.width / 2, 0);
+    context.lineTo(boat.width / 2, 0);
+    context.lineTo(boat.width / 2 - 22, 18);
+    context.lineTo(-boat.width / 2 + 19, 18);
+    context.closePath();
+    context.fill();
+    context.shadowBlur = 0;
+    context.fillStyle = "#f7f1df";
+    context.fillRect(-34, -26, 68, 25);
+    context.fillStyle = "#9bd5d3";
+    context.fillRect(-26, -21, 12, 11);
+    context.fillRect(-7, -21, 12, 11);
+    context.fillStyle = "#b14e48";
+    context.fillRect(15, -20, 12, 19);
+    context.fillStyle = "#fff0c8";
+    context.font = "700 9px 'JetBrains Mono', monospace";
+    context.textAlign = "center";
+    context.fillText("FHN KATER", 0, 12);
+    context.restore();
+  }
+
+  function drawSwitches(time) {
+    springPads.forEach((pad) => {
+      const x = pad.x - cameraX;
+      const pulse = 1 + Math.sin(time * 5 + pad.phase) * .14;
+      context.fillStyle = pad.activated ? "rgba(123,231,173,.34)" : "rgba(96,196,154,.25)";
+      context.beginPath();
+      context.ellipse(x, pad.y - 2, 28 * pulse, 10 * pulse, 0, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = pad.activated ? "#aaffc8" : "#59bb91";
+      context.lineWidth = 3;
+      context.beginPath();
+      context.ellipse(x, pad.y - 3, 20 * pulse, 7 * pulse, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.fillStyle = "#eaffef";
+      context.font = "700 8px 'JetBrains Mono', monospace";
+      context.textAlign = "center";
+      context.fillText(pad.activated ? "BOOST" : "SPRING", x, pad.y - 18);
+    });
+
+    floorSwitches.forEach((plate) => {
+      const x = plate.x - cameraX;
+      const glow = plate.active ? "#77f2d1" : "#55bfd0";
+      context.shadowColor = glow;
+      context.shadowBlur = plate.active ? 20 : 10;
+      context.fillStyle = plate.active ? "rgba(90,255,206,.82)" : "rgba(74,203,218,.56)";
+      roundedRectPath(context, x - 24, 408, 48, 12, 5);
+      context.fill();
+      context.shadowBlur = 0;
+      context.fillStyle = "#eafff8";
+      context.font = "700 7px 'JetBrains Mono', monospace";
+      context.textAlign = "center";
+      context.fillText(plate.active ? "ON" : plate.label, x, 402);
+    });
+
+    const crownX = crownSwitch.x - cameraX;
+    context.save();
+    context.shadowColor = "#ffd76a";
+    context.shadowBlur = crownSwitch.active ? 26 : 15;
+    context.fillStyle = crownSwitch.active ? "#fff0a5" : "#dfb54d";
+    context.beginPath();
+    context.moveTo(crownX - 19, 405);
+    context.lineTo(crownX - 15, 384);
+    context.lineTo(crownX - 4, 394);
+    context.lineTo(crownX, 379);
+    context.lineTo(crownX + 6, 394);
+    context.lineTo(crownX + 18, 384);
+    context.lineTo(crownX + 19, 405);
+    context.closePath();
+    context.fill();
+    context.restore();
+    context.fillStyle = "#fff4cf";
+    context.font = "700 8px 'JetBrains Mono', monospace";
+    context.textAlign = "center";
+    context.fillText(crownSwitch.active ? "CROWN LIT" : "CROWN SWITCH", crownX, 372);
+    context.textAlign = "start";
+  }
+
+  function drawGates() {
+    gates.forEach((gate, index) => {
+      const x = gate.x - cameraX;
+      if (x < -100 || x > VIEW_WIDTH + 100) return;
+      const ground = getGroundY(gate.x);
+      const open = activatedGates.has(index);
+      context.save();
+      context.shadowColor = open ? "#8fffd0" : "#d274e3";
+      context.shadowBlur = open ? 22 : 15;
+      context.strokeStyle = open ? "#91f1c5" : "#cf7ce0";
+      context.lineWidth = 5;
+      context.beginPath();
+      context.moveTo(x, ground);
+      context.lineTo(x, ground - 128);
+      context.stroke();
+      context.lineWidth = 2;
+      context.strokeStyle = open ? "rgba(222,255,235,.9)" : "rgba(255,230,255,.88)";
+      context.beginPath();
+      context.moveTo(x - 13, ground - 5);
+      context.lineTo(x - 13, ground - 122);
+      context.moveTo(x + 13, ground - 5);
+      context.lineTo(x + 13, ground - 122);
+      context.stroke();
+      context.restore();
+      context.fillStyle = open ? "#164d3d" : "#542c5e";
+      context.font = "700 10px 'JetBrains Mono', monospace";
+      context.textAlign = "center";
+      context.fillText(open ? `GATE ${index + 1} OPEN` : `GATE ${index + 1} LOCKED`, x, ground - 147);
+      if (!open) {
+        context.font = "600 8px 'JetBrains Mono', monospace";
+        context.fillText(index === 0 ? "COLLECT 3 ZONE ORBS" : gateObjective(index).toUpperCase(), x, ground - 134);
+      }
+    });
+    context.textAlign = "start";
+  }
+
+  function drawCampfires(time) {
+    campfires.forEach((campfire) => {
+      const x = campfire.x - cameraX;
+      const y = getGroundY(campfire.x);
+      if (x < -60 || x > VIEW_WIDTH + 60) return;
+      context.fillStyle = "#66564b";
+      context.beginPath();
+      context.ellipse(x, y - 2, 19, 6, 0, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#764d38";
+      context.beginPath();
+      context.moveTo(x - 14, y - 4);
+      context.lineTo(x + 13, y - 9);
+      context.lineTo(x + 11, y - 3);
+      context.lineTo(x - 11, y + 1);
+      context.fill();
+      context.shadowColor = "#ff884d";
+      context.shadowBlur = 14 + Math.sin(time * 8) * 4;
+      context.fillStyle = "#ff9a4f";
+      context.beginPath();
+      context.moveTo(x, y - 8);
+      context.quadraticCurveTo(x - 14, y - 27, x, y - 42 - Math.sin(time * 6) * 3);
+      context.quadraticCurveTo(x + 14, y - 24, x, y - 8);
+      context.fill();
+      context.shadowBlur = 0;
+      context.fillStyle = "#ffe99b";
+      context.beginPath();
+      context.arc(x, y - 15, 4, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = campfire.reached ? "#fff1c8" : "#dfe6e9";
+      context.font = "700 8px 'JetBrains Mono', monospace";
+      context.textAlign = "center";
+      context.fillText(campfire.reached ? "SAVED" : campfire.label, x, y - 50);
+    });
+    context.textAlign = "start";
+  }
+
+  function drawCheckpointFlags() {
+    checkpointData.forEach((checkpoint, index) => {
+      const x = checkpoint.x - cameraX;
+      if (x < -35 || x > VIEW_WIDTH + 35) return;
+      const y = getGroundY(checkpoint.x);
+      context.strokeStyle = reachedCheckpoints.has(index) ? "#1b704e" : "rgba(255,249,224,.9)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x, y - 49);
+      context.stroke();
+      context.fillStyle = reachedCheckpoints.has(index) ? "#61cd91" : "#fff2c9";
+      context.beginPath();
+      context.moveTo(x + 1, y - 48);
+      context.lineTo(x + 29, y - 40);
+      context.lineTo(x + 1, y - 32);
+      context.closePath();
+      context.fill();
+      context.fillStyle = "#fff9e3";
+      context.font = "600 8px 'JetBrains Mono', monospace";
+      context.fillText(checkpoint.note, x - 27, y - 57);
+    });
+    const flagX = 8020 - cameraX;
+    const flagY = getGroundY(8020);
+    context.strokeStyle = "#f4ca67";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(flagX, flagY);
+    context.lineTo(flagX, flagY - 86);
+    context.stroke();
+    context.fillStyle = "#e95e55";
+    context.beginPath();
+    context.moveTo(flagX + 2, flagY - 84);
+    context.lineTo(flagX + 54, flagY - 68);
+    context.lineTo(flagX + 2, flagY - 52);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#fff8df";
+    context.font = "700 9px 'JetBrains Mono', monospace";
+    context.fillText("SUMMIT", flagX - 17, flagY - 96);
+  }
+
+  function drawHazards(time) {
+    hazards.forEach((hazard) => {
+      const x = hazard.currentX - cameraX;
+      const y = hazard.currentY;
+      if (x < -55 || x > VIEW_WIDTH + 55) return;
+      context.save();
+      context.translate(x, y);
+      if (hazard.kind === "rook" || hazard.kind === "knight") {
+        context.shadowColor = "#ef7981";
+        context.shadowBlur = 13;
+        context.fillStyle = "rgba(27,34,54,.9)";
+        context.font = hazard.kind === "rook" ? "46px Georgia, serif" : "48px Georgia, serif";
+        context.textAlign = "center";
+        context.fillText(hazard.kind === "rook" ? "♜" : "♞", 0, 12 + Math.sin(time * 2 + hazard.phase) * 2);
+        context.strokeStyle = "rgba(243,111,125,.78)";
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.ellipse(0, 14, 27, 6, 0, 0, Math.PI * 2);
+        context.stroke();
+      } else if (hazard.kind === "spark") {
+        context.shadowColor = "#ff583f";
+        context.shadowBlur = 17;
+        context.fillStyle = "#ff6d4e";
+        context.beginPath();
+        context.arc(0, 0, 12, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = "#ffe693";
+        context.beginPath();
+        context.arc(-3, -3, 4, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = "#e43d50";
+        context.beginPath();
+        context.moveTo(-17, 8);
+        context.lineTo(-31, 14 + Math.sin(time * 14) * 4);
+        context.lineTo(-15, 16);
+        context.fill();
+      } else {
+        context.shadowColor = "#ff536d";
+        context.shadowBlur = 16;
+        context.fillStyle = "#df5465";
+        roundedRectPath(context, -21, -10, 42, 20, 8);
+        context.fill();
+        context.fillStyle = "#ffe0a2";
+        context.fillRect(-7, -4, 14, 8);
+        context.strokeStyle = "#ff8590";
+        context.lineWidth = 2;
+        [-1, 1].forEach((side) => {
+          context.beginPath();
+          context.moveTo(side * 14, -2);
+          context.lineTo(side * 27, -13);
+          context.stroke();
+          context.beginPath();
+          context.ellipse(side * 29, -14, 8, 2, 0, 0, Math.PI * 2);
+          context.stroke();
+        });
+      }
+      context.restore();
+    });
+  }
+
+  function drawPlayer() {
+    const x = player.x - cameraX + player.width / 2;
+    const y = player.y + player.height / 2;
+    const radius = 24;
+    const flashing = elapsedSeconds < invulnerableUntil && Math.floor(elapsedSeconds * 12) % 2 === 0;
+    if (flashing) return;
+    context.save();
+    context.translate(x, y);
+    context.rotate(player.tilt);
+    context.shadowColor = "#ffc74f";
+    context.shadowBlur = 20;
+    context.beginPath();
+    context.arc(0, 0, radius + 4, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255,199,79,.45)";
+    context.fill();
+    context.shadowColor = "#e74f50";
+    context.shadowBlur = 12;
+    context.lineWidth = 4;
+    context.strokeStyle = "#ef5b4b";
+    context.stroke();
+    context.shadowBlur = 0;
+    context.beginPath();
+    context.arc(0, 0, radius + 1, 0, Math.PI * 2);
+    context.fillStyle = "#fffdf7";
+    context.fill();
+    context.save();
+    context.beginPath();
+    context.arc(0, 0, radius - 2, 0, Math.PI * 2);
+    context.clip();
+    if (avatarImage.complete && avatarImage.naturalWidth > 0) {
+      const side = Math.min(avatarImage.naturalWidth, avatarImage.naturalHeight);
+      const sourceX = (avatarImage.naturalWidth - side) / 2;
+      context.drawImage(avatarImage, sourceX, 0, side, side, -radius + 2, -radius + 2, (radius - 2) * 2, (radius - 2) * 2);
+    } else {
+      context.fillStyle = "#d8e2d4";
+      context.fillRect(-radius, -radius, radius * 2, radius * 2);
+      context.fillStyle = "#1b4332";
+      context.font = "600 15px 'Plus Jakarta Sans', sans-serif";
+      context.textAlign = "center";
+      context.fillText("UM", 0, 5);
+    }
+    context.restore();
+    context.lineWidth = 3;
+    context.strokeStyle = "#ffd46e";
+    context.beginPath();
+    context.arc(0, 0, radius - 1, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = "#b83c48";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(0, 0, radius - 4, -.7, .62);
+    context.stroke();
+    context.restore();
+  }
+
+  function drawParticles() {
+    particles.forEach((particle) => {
+      context.globalAlpha = clamp(particle.life / particle.maxLife, 0, 1);
+      context.fillStyle = particle.color;
+      if (particle.kind === "flame") {
+        context.beginPath();
+        context.moveTo(particle.x - cameraX, particle.y + particle.size * 1.4);
+        context.lineTo(particle.x - cameraX - particle.size * .7, particle.y - particle.size);
+        context.lineTo(particle.x - cameraX + particle.size * .7, particle.y - particle.size);
+        context.closePath();
+        context.fill();
+      } else {
+        context.beginPath();
+        context.arc(particle.x - cameraX, particle.y, particle.size, 0, Math.PI * 2);
+        context.fill();
+      }
+    });
+    context.globalAlpha = 1;
+    fireworks.forEach((particle) => {
+      context.globalAlpha = clamp(particle.life / particle.maxLife, 0, 1);
+      context.fillStyle = particle.color;
+      context.save();
+      context.translate(particle.x - cameraX, particle.y);
+      context.rotate(particle.life * 5);
+      context.fillRect(-particle.size, -particle.size / 2, particle.size * 2, particle.size);
+      context.restore();
+    });
+    context.globalAlpha = 1;
+  }
+
+  function drawToasts() {
+    toasts.forEach((toast) => {
+      const x = toast.x - cameraX;
+      if (x < -240 || x > VIEW_WIDTH + 240) return;
+      context.globalAlpha = clamp(toast.life / toast.maxLife, 0, 1);
+      context.textAlign = "center";
+      context.font = "700 13px 'JetBrains Mono', monospace";
+      context.lineWidth = 3;
+      context.strokeStyle = "rgba(255,253,247,.95)";
+      context.strokeText(toast.text, x, toast.y);
+      context.fillStyle = toast.color;
+      context.fillText(toast.text, x, toast.y);
+    });
+    context.globalAlpha = 1;
+    context.textAlign = "start";
+  }
+
+  function drawGame(time) {
+    visualTime = time;
+    context.save();
+    if (screenShake > 0) {
+      context.translate(Math.sin(time * 95) * screenShake, Math.cos(time * 88) * screenShake);
+    }
+    drawGradientSky();
+    drawDistantLand(time);
+    drawWater(time);
+    drawCampusAndCity();
+    drawTrees(time);
+    drawGround();
+    drawPlatforms(time);
+    drawBoat(time);
+    drawSwitches(time);
+    drawGates();
+    drawCampfires(time);
+    drawCheckpointFlags();
+    drawHazards(time);
+    drawPlayer();
+    drawParticles();
+    drawToasts();
+    context.restore();
+  }
+
+  function frame(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const delta = Math.min(timestamp - lastTimestamp, 100);
+    lastTimestamp = timestamp;
+    visualTime = timestamp / 1000;
+    if (active && !missionComplete) {
+      accumulator += delta;
+      while (accumulator >= FIXED_STEP) {
+        updatePhysics();
+        accumulator -= FIXED_STEP;
+      }
+    } else {
+      accumulator = 0;
+      screenShake = Math.max(0, screenShake - .18);
+      fireworks.forEach((particle) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += .055;
+        particle.life -= 1 / 60;
+      });
+      for (let index = fireworks.length - 1; index >= 0; index -= 1) {
+        if (fireworks[index].life <= 0) fireworks.splice(index, 1);
+      }
+    }
+    drawGame(timestamp / 1000);
+    window.requestAnimationFrame(frame);
+  }
+
+  function startMission() {
+    if (missionComplete) return;
+    active = true;
+    keyboardEnabled = true;
+    startedAt = performance.now() - elapsedSeconds * 1000;
+    startOverlay.hidden = true;
+    touchButtons.forEach((button) => { button.disabled = false; });
+    canvas.focus({ preventScroll: true });
+  }
+
+  function releaseKeyboard() {
+    keyboardEnabled = false;
+    clearInputs();
+  }
+
+  function resetMission() {
+    active = false;
+    keyboardEnabled = false;
+    missionComplete = false;
+    cameraX = 0;
+    accumulator = 0;
+    lastTimestamp = 0;
+    frameNumber = 0;
+    lastHudFrame = 0;
+    player.x = 90;
+    player.y = 372;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = false;
+    player.onBoat = false;
+    player.facing = 1;
+    player.jetFuel = 100;
+    player.tilt = 0;
+    elapsedSeconds = 0;
+    startedAt = 0;
+    invulnerableUntil = 0;
+    previousJump = false;
+    shields = MAX_SHIELDS;
+    screenShake = 0;
+    lastRespawnX = 70;
+    lastGateMessage = -1;
+    boat.x = boatXAt(0);
+    boat.previousX = boat.x;
+    boat.dx = 0;
+    collected.clear();
+    reachedCheckpoints.clear();
+    activatedGates.clear();
+    springPads.forEach((pad) => { pad.activated = false; });
+    floorSwitches.forEach((plate) => { plate.active = false; });
+    crownSwitch.active = false;
+    campfires.forEach((campfire) => { campfire.reached = false; });
+    shieldOrbs.forEach((orb) => { orb.collected = false; });
+    hazards.forEach((hazard) => { hazard.currentX = hazard.x; hazard.currentY = hazard.baseY; });
+    particles.length = 0;
+    toasts.length = 0;
+    fireworks.length = 0;
+    discoveryStrip.querySelectorAll(".discovery-card").forEach((card) => card.remove());
+    discoveryEmpty.hidden = false;
+    document.querySelector("#discovery-count").textContent = "0 / 5 field notes";
+    document.querySelector("#orb-stat").textContent = `Orbs: 0/${orbs.length}`;
+    document.querySelector("#timer-stat").textContent = "Time: 00:00";
+    document.querySelector("#shield-stat").textContent = "Shields: ♥ ♥ ♥";
+    document.querySelector("#shield-stat").setAttribute("aria-label", "Three shields");
+    document.querySelector("#elevation-stat").textContent = "Elevation: 0m → 3,000m+";
+    document.querySelector("#objective-stat").textContent = "Zone 1: Collect 3 Zone Orbs";
+    document.querySelector("#final-score").textContent = "Final stats";
+    startOverlay.hidden = false;
+    victoryOverlay.hidden = true;
+    touchButtons.forEach((button) => { button.disabled = true; });
+    clearInputs();
+    canvas.focus({ preventScroll: true });
+  }
+
+  document.querySelector("#start-mission").addEventListener("click", startMission);
+  document.querySelector("#play-again").addEventListener("click", resetMission);
+
+  soundButton.addEventListener("click", () => {
+    muted = !muted;
+    soundButton.setAttribute("aria-pressed", String(!muted));
+    soundButton.textContent = muted ? "Unmute Sound" : "Mute Sound";
+    if (!muted) playTone("switch");
+  });
+
+  touchButtons.forEach((button) => {
+    const action = button.dataset.input;
+    const press = (event) => {
+      event.preventDefault();
+      if (!active || missionComplete) return;
+      inputs[action] = true;
+      button.classList.add("is-held");
+      if (typeof button.setPointerCapture === "function") button.setPointerCapture(event.pointerId);
+    };
+    const release = (event) => {
+      if (event) event.preventDefault();
+      inputs[action] = false;
+      button.classList.remove("is-held");
+    };
+    button.addEventListener("pointerdown", press);
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!active || !keyboardEnabled || missionComplete) return;
+    if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea")) return;
+    if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
+      inputs.sprint = true;
       return;
     }
+    const input = keys.get(event.key) || keys.get(event.code);
+    if (!input) return;
     event.preventDefault();
-    event.stopPropagation();
-    setSensorPosition(sensorPoint.x + movement[0], sensorPoint.y + movement[1]);
+    inputs[input] = true;
   });
-}
 
-document.querySelectorAll(".puzzle-square").forEach((square) => {
-  square.addEventListener("click", () => solveFinalPuzzle(square));
-});
-
-document.querySelector("#reset-full-story")?.addEventListener("click", resetFullStory);
-
-if (typeof window.AudioContext === "function") {
-  soundToggle.addEventListener("click", () => {
-    state.soundMuted = !state.soundMuted;
-    if (!state.soundMuted && !audioContext) {
-      audioContext = new window.AudioContext();
+  document.addEventListener("keyup", (event) => {
+    if (!active || !keyboardEnabled || missionComplete) return;
+    if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
+      inputs.sprint = false;
+      return;
     }
-    if (!state.soundMuted && audioContext.state === "suspended") {
-      audioContext.resume().catch(() => {
-        state.soundMuted = true;
-        saveState();
-        renderHud();
-      });
-    }
-    saveState();
-    renderHud();
+    const input = keys.get(event.key) || keys.get(event.code);
+    if (!input) return;
+    if (!(event.target instanceof Element) || !event.target.closest("button, a, input, select, textarea")) event.preventDefault();
+    inputs[input] = false;
   });
-} else {
-  soundToggle.disabled = true;
-  soundToggle.textContent = "Audio Unavailable";
-  soundToggle.setAttribute("aria-label", "Web Audio is unavailable in this browser");
-}
 
-document.addEventListener("keydown", (event) => {
-  if (pageLevel !== 3 || state.coderProgress >= 100) {
-    return;
-  }
-  if (event.ctrlKey || event.metaKey || event.altKey || ["Shift", "Control", "Alt", "Meta"].includes(event.key)) {
-    return;
-  }
-  if ((event.key === "Enter" || event.key === " ") && event.target instanceof Element && event.target.closest("#type-code")) {
-    return;
-  }
-  addCodeProgress();
-});
+  document.addEventListener("pointerdown", (event) => {
+    if (!active) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("#skip-game, #continue-portfolio")) {
+      releaseKeyboard();
+      return;
+    }
+    if (target === canvas) {
+      keyboardEnabled = true;
+      canvas.focus({ preventScroll: true });
+    } else if (!gameShell.contains(target)) {
+      releaseKeyboard();
+    } else if (!(target instanceof Element) || !target.closest(".touch-button")) {
+      clearInputs();
+    }
+  }, true);
 
-renderAll();
-maybeCompleteAbout();
-maybeCompleteProjects();
-maybeCelebrateOnLoad();
+  window.addEventListener("blur", releaseKeyboard);
+  window.addEventListener("pointerup", () => {
+    touchButtons.forEach((button) => {
+      if (!button.classList.contains("is-held")) return;
+      inputs[button.dataset.input] = false;
+      button.classList.remove("is-held");
+    });
+  });
+
+  updateHud();
+  window.requestAnimationFrame(frame);
+})();
