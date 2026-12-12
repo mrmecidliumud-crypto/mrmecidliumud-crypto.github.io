@@ -2,7 +2,8 @@
 
 A personal portfolio project for the SITE 1101 course, built with HTML, CSS, and vanilla JavaScript. It uses a Cyber-Editorial design with persistent Day and Night themes and text-scramble animations.
 
-**Live website:** [https://mrmecidliumud-crypto.github.io](https://mrmecidliumud-crypto.github.io)
+- **Live Website (GitHub Pages):** https://mrmecidliumud-crypto.github.io
+- **GitHub Repository:** https://github.com/mrmecidliumud-crypto/mrmecidliumud-crypto.github.io
 
 ## Pages
 
