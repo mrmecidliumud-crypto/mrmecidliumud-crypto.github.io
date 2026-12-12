@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,35 +17,39 @@
         <a class="brand" href="index.html">Umud Majidli<span>.</span></a>
         <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
         <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-          <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="projects.html" aria-current="page">Projects</a></li><li><a href="index.html#island-game">Summit Game</a></li></ul>
+          <ul><li><a class="scramble" href="index.html">Home</a></li><li><a class="scramble" href="about.html">About</a></li><li><a class="scramble" href="projects.html" aria-current="page">Projects</a></li><li><a class="scramble" href="index.html#island-game">Summit Game</a></li></ul>
         </nav>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="scramble" type="button" data-theme-choice="day" aria-pressed="false">Day</button>
+          <button class="scramble" type="button" data-theme-choice="night" aria-pressed="true">Night</button>
+        </div>
       </div>
     </header>
 
     <main class="page-content">
       <header class="page-heading">
-        <p class="eyebrow">Selected work · 2024—2026</p>
+        <p class="eyebrow scramble">SECTION 02 // PROJECTS</p>
         <h1>Projects made to learn, test, and share.</h1>
         <p class="page-intro">A mix of SITE 1101 coursework, startup ideas, and one hackathon prototype built with a team.</p>
       </header>
 
       <section class="project-section" aria-labelledby="course-projects-heading">
-        <div class="section-heading"><p class="eyebrow">Coursework</p><h2 id="course-projects-heading">Course Projects <span>(SITE 1101)</span></h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">01 // COURSEWORK</p><h2 id="course-projects-heading">Course Projects <span>(<mark class="hl">SITE 1101</mark>)</span></h2></div>
         <div class="project-grid">
-          <article class="project-card"><img class="project-card-image" src="assets/project1.jpeg" alt="Breadboard logic circuit built with jumper wires and electronic components" loading="lazy"><div class="project-card-content"><h3>Project 1: Breadboard Logic Circuit</h3><p>For our first SITE 1101 project, my team and I built a mini circuit on a breadboard using jumper wires and basic electronic components to understand how hardware logic and circuits work in practice.</p></div></article>
-          <article class="project-card"><img class="project-card-image" src="assets/project2.jpeg" alt="Students learning to make a game during Hour of Code" loading="lazy"><div class="project-card-content"><h3>Project 2: Hour of Code</h3><p>As part of the Hour of Code initiative, we visited students and taught them how to build a mini game using basic coding concepts, helping them take their first step into programming.</p></div></article>
-          <article class="project-card"><img class="project-card-image" src="assets/project3.jpeg" alt="LEGO EV3 robot used for a line-following robotics project" loading="lazy"><div class="project-card-content"><h3>Project 3: Robotics (LEGO EV3)</h3><p>In this robotics project, we programmed a LEGO EV3 robot to detect and follow a line path autonomously, testing and adjusting the code until the movement became smooth and accurate.</p></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/project1.jpeg" alt="Breadboard logic circuit built with jumper wires and electronic components" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">01 // COURSE PROJECT</p><h3>Project 1: Breadboard Logic Circuit</h3><p>For our first SITE 1101 project, my team and I built a mini circuit on a breadboard using jumper wires and basic electronic components to understand how hardware logic and circuits work in practice.</p></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/project2.jpeg" alt="Students learning to make a game during Hour of Code" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">02 // COURSE PROJECT</p><h3>Project 2: Hour of Code</h3><p>As part of the Hour of Code initiative, we visited students and taught them how to build a mini game using basic coding concepts, helping them take their first step into programming.</p></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/project3.jpeg" alt="LEGO EV3 robot used for a line-following robotics project" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">03 // COURSE PROJECT</p><h3>Project 3: Robotics (LEGO EV3)</h3><p>In this robotics project, we programmed a LEGO EV3 robot to detect and follow a line path autonomously, testing and adjusting the code until the movement became smooth and accurate.</p></div></article>
         </div>
       </section>
 
       <section class="project-section" aria-labelledby="personal-projects-heading">
-        <div class="section-heading"><p class="eyebrow">Outside the classroom</p><h2 id="personal-projects-heading">Personal &amp; Hackathon Projects</h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">02 // OUTSIDE THE CLASSROOM</p><h2 id="personal-projects-heading">Personal &amp; Hackathon Projects</h2></div>
         <div class="project-grid">
-          <article class="project-card"><img class="project-card-image" src="assets/hopeai.jpeg" alt="Hope-AI project" loading="lazy"><div class="project-card-content"><h3>Hope-AI</h3><p>Hope-AI is a mini AI assistant project I built to experiment with interactive AI responses and create a clean, helpful user experience.</p><a class="project-link" href="https://hopeai-rho.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
-          <article class="project-card"><img class="project-card-image" src="assets/esifaris.jpeg" alt="Esifaris restaurant QR menu and loyalty concept" loading="lazy"><div class="project-card-content"><h3>Esifaris</h3><p>Esifaris is a restaurant QR-menu and loyalty concept: customers scan a QR code at their table to browse the menu, collect points from their orders, and unlock discounts based on their points.</p><a class="project-link" href="https://e-sifaris.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
-          <article class="project-card"><img class="project-card-image" src="assets/kinetixhand.jpeg" alt="KinetixHand hand-gesture control project" loading="lazy"><div class="project-card-content"><h3>KinetixHand</h3><p>KinetixHand is a touchless control project where you turn on your webcam and control your computer screen using hand gestures in front of the camera.</p><a class="project-link" href="https://kinetixhand.ai.studio" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
-          <article class="project-card"><img class="project-card-image" src="assets/mygame.jpeg" alt="NationForge strategy game" loading="lazy"><div class="project-card-content"><h3>NationForge (Strategy Game)</h3><p>NationForge is a strategy game I built where players establish their own state, manage resources, and compete against rival states and mafia threats to stay in power.</p><a class="project-link" href="https://d-vl-t-reyestri.ai.studio" target="_blank" rel="noopener noreferrer">Play Game ↗</a></div></article>
-          <article class="project-card"><img class="project-card-image" src="assets/fhn.jpeg" alt="FHN Water Vessel (Kater) engineering prototype" loading="lazy"><div class="project-card-content"><h3>FHN Water Vessel (Kater) Project</h3><p>Built a specialized water vessel prototype for the FHN engineering competition.</p></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/hopeai.jpeg" alt="Hope-AI project" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">04 // PERSONAL PROJECT</p><h3>Hope-AI</h3><p>Hope-AI is a mini AI assistant project I built to experiment with interactive AI responses and create a clean, helpful user experience.</p><a class="project-link" href="https://hopeai-rho.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/esifaris.jpeg" alt="Esifaris restaurant QR menu and loyalty concept" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">05 // PERSONAL PROJECT</p><h3>Esifaris</h3><p>Esifaris is a restaurant QR-menu and loyalty concept: customers scan a QR code at their table to browse the menu, collect points from their orders, and unlock discounts based on their points.</p><a class="project-link" href="https://e-sifaris.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/kinetixhand.jpeg" alt="KinetixHand hand-gesture control project" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">06 // PERSONAL PROJECT</p><h3>KinetixHand</h3><p>KinetixHand is a touchless control project where you turn on your webcam and control your computer screen using hand gestures in front of the camera.</p><a class="project-link" href="https://kinetixhand.ai.studio" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/mygame.jpeg" alt="NationForge strategy game" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">07 // PERSONAL PROJECT</p><h3>NationForge (Strategy Game)</h3><p>NationForge is a strategy game I built where players establish their own state, manage resources, and compete against rival states and mafia threats to stay in power.</p><a class="project-link" href="https://d-vl-t-reyestri.ai.studio" target="_blank" rel="noopener noreferrer">Play Game ↗</a></div></article>
+          <article class="project-card"><img class="project-card-image" src="assets/fhn.jpeg" alt="FHN Water Vessel (Kater) engineering prototype" loading="lazy"><div class="project-card-content"><p class="mono-label scramble">08 // FHN PROJECT</p><h3>FHN Water Vessel (Kater) Project</h3><p>Built a specialized water vessel prototype for the FHN engineering competition.</p></div></article>
         </div>
       </section>
     </main>

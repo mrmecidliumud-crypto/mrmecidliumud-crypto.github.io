@@ -1,16 +1,38 @@
-:root {
-  color-scheme: light;
-  --bg-page: rgb(250, 249, 246);
-  --bg-surface: rgb(255, 255, 255);
-  --bg-subtle: rgb(243, 241, 236);
-  --border: rgb(228, 225, 218);
-  --text-primary: rgb(24, 24, 27);
-  --text-secondary: rgb(82, 82, 91);
-  --accent: rgb(27, 67, 50);
-  --accent-hover: rgb(45, 106, 79);
-  --gold: rgb(176, 137, 56);
+:root,
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg-page: rgb(11, 11, 16);
+  --bg-surface: rgb(18, 19, 27);
+  --bg-subtle: rgb(24, 25, 34);
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --border: rgba(255, 255, 255, 0.14);
+  --text-primary: rgb(244, 244, 246);
+  --text-secondary: rgb(168, 173, 185);
+  --accent: rgb(255, 115, 168);
+  --accent-hover: rgb(255, 143, 185);
+  --accent-text: rgb(14, 14, 18);
+  --mark-bg: rgb(250, 224, 24);
+  --mark-text: rgb(14, 14, 18);
+  --gold: rgb(250, 224, 24);
   --content-width: 1120px;
   font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+:root[data-theme="day"] {
+  color-scheme: light;
+  --bg-page: rgb(247, 245, 240);
+  --bg-surface: rgb(255, 255, 255);
+  --bg-subtle: rgb(240, 238, 232);
+  --grid-line: rgba(24, 24, 27, 0.055);
+  --border: rgba(24, 24, 27, 0.16);
+  --text-primary: rgb(20, 20, 24);
+  --text-secondary: rgb(82, 82, 91);
+  --accent: rgb(225, 48, 114);
+  --accent-hover: rgb(190, 31, 91);
+  --accent-text: rgb(255, 255, 255);
+  --mark-bg: rgb(250, 224, 24);
+  --mark-text: rgb(14, 14, 18);
+  --gold: rgb(117, 84, 16);
 }
 
 * { box-sizing: border-box; }
@@ -22,7 +44,9 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-page);
+  background-color: var(--bg-page);
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
   color: var(--text-primary);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
@@ -172,4 +196,211 @@ h1 { max-width: 780px; margin-bottom: 0; font-size: clamp(2.65rem, 6.4vw, 5.15re
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Technical editorial theme */
+html, body, .site-header, .site-footer, .highlight-card, .background-card,
+.skill-card, .activity-card, .project-card, .preview-card, .background-summary,
+.mountaineering-story, .mountain-gallery figure {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.site-header { background: var(--bg-surface); }
+.site-nav a, .theme-switch button, .button-link, .sound-toggle, .skip-game,
+.touch-button, .footer-inner .mono-label {
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+}
+
+.site-nav a {
+  border-radius: 3px;
+  color: var(--text-secondary);
+  font-size: .68rem;
+  letter-spacing: .035em;
+}
+
+.site-nav a:hover, .site-nav a[aria-current="page"] {
+  background: var(--bg-subtle);
+  color: var(--accent);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.65rem;
+  padding: .2rem .48rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  font-size: .62rem;
+  letter-spacing: .06em;
+}
+
+.mono-label { color: var(--accent); }
+
+.theme-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-page);
+}
+
+.theme-switch button {
+  min-height: 31px;
+  padding: .35rem .55rem;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: .61rem;
+  cursor: pointer;
+}
+
+.theme-switch button[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.hero { padding-block: clamp(3.8rem, 8vw, 6.5rem); }
+.hero-layout { grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: clamp(2rem, 6vw, 5rem); }
+.hero h1 {
+  color: var(--accent);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  letter-spacing: -.08em;
+  line-height: .98;
+}
+
+.hero-tagline {
+  margin: .6rem 0 0;
+  color: var(--text-primary);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: 1.2;
+}
+
+.hero-copy { margin-top: 1rem; }
+.hl {
+  padding: 1px 6px;
+  background: var(--mark-bg);
+  color: var(--mark-text);
+  font-weight: 700;
+}
+
+.hero-copy mark.hl, .mountaineering-story mark.hl,
+.background-card mark.hl, .activity-card mark.hl,
+.skill-detail mark.hl, .project-card mark.hl {
+  padding: 1px 6px;
+  background: var(--mark-bg);
+  color: var(--mark-text);
+  font-weight: 700;
+}
+
+.hero-actions { gap: .55rem; }
+.button-link {
+  min-height: 44px;
+  padding: .7rem .95rem;
+  border-radius: 3px;
+  color: var(--accent-text);
+  font-size: .68rem;
+  letter-spacing: .015em;
+}
+
+.button-link:hover { background: var(--accent-hover); color: var(--accent-text); }
+.button-link-secondary {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.button-link-secondary:hover { border-color: var(--accent); background: var(--bg-surface); color: var(--accent); }
+.profile-photo { border-radius: 3px; }
+.hero-portrait figcaption { font-family: "JetBrains Mono", monospace; font-size: .63rem; }
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+  margin-top: 1.45rem;
+}
+
+.spec-card {
+  min-height: 100%;
+  padding: .8rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-surface);
+}
+
+.spec-card .mono-label { margin-bottom: .45rem; font-size: .57rem; }
+.spec-card p:last-child { margin: 0; color: var(--text-primary); font-size: .77rem; font-weight: 600; line-height: 1.5; }
+.scroll-prompt { font-family: "JetBrains Mono", monospace; font-size: .68rem; text-transform: uppercase; }
+.hero-portrait { max-width: 390px; }
+
+.highlight-card, .background-card, .skill-card, .activity-card,
+.project-card, .preview-card, .background-summary, .mountaineering-story,
+.mountain-gallery figure, .spec-card {
+  border-radius: 3px;
+}
+
+.highlight-card, .background-card, .skill-card, .activity-card,
+.project-card, .preview-card, .mountaineering-story, .mountain-gallery figure {
+  background: var(--bg-surface);
+}
+
+.highlight-card, .skill-card, .activity-card, .project-card { border: 1px solid var(--border); }
+.preview-card { border-radius: 3px; }
+.preview-card > span { min-height: 94px; }
+.background-summary { border-radius: 3px; background: var(--bg-subtle); }
+.background-summary > img { border-radius: 3px; }
+.skill-list li { border-radius: 2px; }
+.mountaineering-story { border-radius: 3px; }
+.mountain-gallery figure { border-radius: 3px; }
+.project-card:hover, .preview-card:hover { transform: translateY(-2px); }
+.project-link, .text-link { font-family: "JetBrains Mono", monospace; font-size: .68rem; text-transform: uppercase; }
+.section-heading .eyebrow, .section-heading-row .eyebrow { margin-bottom: .45rem; }
+.page-heading .eyebrow { margin-bottom: .9rem; }
+.page-heading h1 { max-width: 900px; }
+.page-content { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.site-footer { background: var(--bg-surface); }
+.github-link { border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .nav-shell { gap: 1rem; }
+  .site-nav ul { gap: .12rem; }
+  .site-nav a { padding-inline: .55rem; }
+  .theme-switch button { padding-inline: .4rem; }
+}
+
+@media (max-width: 760px) {
+  .spec-grid { grid-template-columns: 1fr; }
+  .spec-card { min-height: 0; }
+}
+
+@media (max-width: 640px) {
+  .nav-shell { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
+  .brand { margin-right: auto; }
+  .menu-toggle { order: 2; border-radius: 3px; }
+  .theme-switch { order: 3; }
+  .site-nav { order: 4; }
+  .site-nav a { font-size: .72rem; }
+  .hero { padding-block: 3.2rem; }
+  .hero-layout { grid-template-columns: 1fr; }
+  .hero-content { order: 1; }
+  .hero-portrait { order: 2; }
+  .hero h1 { font-size: clamp(3rem, 15vw, 5rem); }
+  .spec-grid { grid-template-columns: 1fr; }
+  .button-link { width: 100%; }
+  .hero-actions { align-items: stretch; }
+  .footer-inner { font-size: .7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body, .site-header, .site-footer, .highlight-card, .background-card,
+  .skill-card, .activity-card, .project-card, .preview-card, .background-summary,
+  .mountaineering-story, .mountain-gallery figure { transition: none; }
 }

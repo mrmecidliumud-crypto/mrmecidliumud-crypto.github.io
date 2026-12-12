@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,27 +17,31 @@
         <a class="brand" href="index.html">Umud Majidli<span>.</span></a>
         <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
         <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-          <ul><li><a href="index.html">Home</a></li><li><a href="about.html" aria-current="page">About</a></li><li><a href="projects.html">Projects</a></li><li><a href="index.html#island-game">Summit Game</a></li></ul>
+          <ul><li><a class="scramble" href="index.html">Home</a></li><li><a class="scramble" href="about.html" aria-current="page">About</a></li><li><a class="scramble" href="projects.html">Projects</a></li><li><a class="scramble" href="index.html#island-game">Summit Game</a></li></ul>
         </nav>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="scramble" type="button" data-theme-choice="day" aria-pressed="false">Day</button>
+          <button class="scramble" type="button" data-theme-choice="night" aria-pressed="true">Night</button>
+        </div>
       </div>
     </header>
 
     <main class="page-content">
       <header class="page-heading">
-        <p class="eyebrow">A bit about me</p>
+        <p class="eyebrow scramble">SECTION 01 // ABOUT</p>
         <h1>Roots, curiosity, and first builds.</h1>
         <p class="page-intro">I’m a first-year Computer Science student at ADA University, learning by making things with people around me.</p>
       </header>
 
       <section class="content-section" aria-labelledby="background-heading">
-        <div class="section-heading"><p class="eyebrow">My story</p><h2 id="background-heading">Background</h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">01 // MY STORY</p><h2 id="background-heading">Background</h2></div>
         <div class="background-card">
-          <p>I graduated from Shaki City Secondary School No. 5 and I am currently a first-year Computer Science student at ADA University. My interest in technology started unexpectedly: one day, while walking with a friend, he shared an idea and invited me to join his team for the 'İti Zəka' hackathon. Together we built our project called 'Zero.' That became a turning point for me—after that experience, I realized how much I enjoy building websites, experimenting in IT, and turning new ideas into real projects.</p>
+          <p>I graduated from Shaki City Secondary School No. 5 and I am currently a <mark class="hl">first-year Computer Science student at ADA University</mark>. My interest in technology started unexpectedly: one day, while walking with a friend, he shared an idea and invited me to join his team for the <mark class="hl">'İti Zəka' hackathon</mark>. Together we built our project called 'Zero.' That became a turning point for me—after that experience, I realized how much I enjoy building websites, experimenting in IT, and turning new ideas into real projects.</p>
         </div>
       </section>
 
       <section class="content-section" aria-labelledby="skills-heading">
-        <div class="section-heading"><p class="eyebrow">What I bring</p><h2 id="skills-heading">Qualifications &amp; Skills</h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">02 // WHAT I BRING</p><h2 id="skills-heading">Qualifications &amp; Skills</h2></div>
         <div class="skills-grid">
           <article class="skill-card">
             <h3>Technical &amp; Digital</h3>
@@ -57,10 +61,10 @@
       </section>
 
       <section class="content-section" aria-labelledby="activities-heading">
-        <div class="section-heading"><p class="eyebrow">Things I have done</p><h2 id="activities-heading">Conducted Activities &amp; Achievements</h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">03 // THINGS I HAVE DONE</p><h2 id="activities-heading">Conducted Activities &amp; Achievements</h2></div>
         <ol class="activity-timeline">
           <li><article class="activity-card"><h3>&quot;İti Zəka&quot; Hackathon (Organized by FHN)</h3><p>Worked with my team to design and build a special water vessel/boat prototype ("Zero").</p></article></li>
-          <li><article class="activity-card"><h3>Child Ambassador of Shaki (2 Years)</h3><p>Organized educational and community awareness events across Shaki and neighboring regions.</p></article></li>
+          <li><article class="activity-card"><h3><mark class="hl">Child Ambassador of Shaki (2 Years)</mark></h3><p>Organized educational and community awareness events across Shaki and neighboring regions.</p></article></li>
           <li><article class="activity-card"><h3>&quot;Qalib Ölkənin Qalibləri&quot; Project</h3><p>Selected to participate in one of the most memorable and exciting programs I have joined.</p></article></li>
           <li><article class="activity-card"><h3>Hour of Code Volunteer (SITE 1101)</h3><p>Helped introduce coding to students alongside my team—even though it was a course requirement, we had a great experience doing it.</p></article></li>
           <li><article class="activity-card"><h3>Chess</h3><p>I play almost every day. I am not an official FIDE-rated player yet, and earning an official FIDE rating/title is one of my goals for the coming years.</p></article></li>
@@ -68,7 +72,7 @@
       </section>
 
       <section class="content-section mountaineering-section" aria-labelledby="mountaineering-heading">
-        <div class="section-heading"><p class="eyebrow">Beyond the screen</p><h2 id="mountaineering-heading">Hobbies &amp; Mountaineering</h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">04 // BEYOND THE SCREEN</p><h2 id="mountaineering-heading">Hobbies &amp; Mountaineering</h2></div>
         <div class="mountaineering-story"><p>Mountaineering and high-altitude hiking are a big part of my life outside coding. After climbing in Shahdag, I took on an extreme challenge in Shaki: climbing the highest peak of Shaki completely on foot starting from zero level without using any transport—an ascent that only 4–5 people accomplish each year.</p></div>
         <div class="mountain-gallery">
           <figure><img src="assets/shahdag.jpeg" alt="Umud’s climb in Shahdag" loading="lazy"><figcaption>Shahdag</figcaption></figure>
@@ -78,7 +82,7 @@
       </section>
 
       <section class="content-section" aria-labelledby="coursework-heading">
-        <div class="section-heading"><p class="eyebrow">Learning by doing</p><h2 id="coursework-heading">Coursework &amp; tools</h2></div>
+        <div class="section-heading"><p class="eyebrow scramble">05 // LEARNING BY DOING</p><h2 id="coursework-heading">Coursework &amp; tools</h2></div>
         <div class="background-card"><p>Through SITE 1101 at ADA University, I have worked on a breadboard circuit, supported an Hour of Code activity, and programmed a LEGO EV3 robot. These experiences helped me explore both software and hardware in a team setting.</p></div>
       </section>
     </main>
