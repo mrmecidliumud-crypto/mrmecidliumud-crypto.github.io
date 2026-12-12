@@ -2,13 +2,13 @@
 
 A personal portfolio project for the SITE 1101 course, built with HTML, CSS, and vanilla JavaScript. It uses a Cyber-Editorial design with persistent Day and Night themes and text-scramble animations.
 
-**Live website:** [mrmecidliumud-crypto.github.io](https://mrmecidliumud-crypto.github.io)
+**Live website:** [https://mrmecidliumud-crypto.github.io](https://mrmecidliumud-crypto.github.io)
 
 ## Pages
 
-- **Home** — Profile and introduction, plus *Zero to Summit*, an interactive 2D HTML5 Canvas game with an option to skip to the portfolio content.
+- **Home** — Profile and introduction, plus *Zero to Summit*, an interactive 2D HTML5 Canvas game with a **Skip Game** option.
 - **About** — Background, skills, activities, and a mountaineering photo gallery.
-- **Projects** — Eight SITE 1101 course and personal projects.
+- **Projects** — SITE 1101 course projects and personal projects (eight projects total).
 
 ## Project structure
 
